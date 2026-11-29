@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<html lang="zh-CN">
 
 <head>
   <link rel="stylesheet" href="../static/css/main.css" />
@@ -13,93 +14,162 @@
       z-index: -1;
     }
 
-    body {
-      background-color: #c1e8ff
-    }
-
-    .card {
-      box-shadow: 0.3em 0.3em 1em .3em rgba(0 0 0 / 0.1);
-    }
-
-    .header-div {
-      text-align: center;
-
-      h1 {
-        margin: 0;
-      }
-    }
-
-    .footer-info {
-      text-align: center;
-      padding: 10px;
-
-      p {
-        margin: .5em 0;
-      }
-    }
 
     .help-card {
-      display: flex;
+      /* display: flex;
       flex-direction: row;
       flex-wrap: wrap;
-      align-content: center;
-      gap: 1em;
+      align-content: center; */
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(20em, 1fr));
+      gap: .5em;
+      padding: 1em;
     }
 
     .plugin-item {
-      flex: 1 1 40em;
+      flex: 1 1 20em;
 
-      .plugin-item-header {
+      .card-header {
         font-size: 1.5em;
         font-weight: bold;
         margin-bottom: 0.5em;
-        background-color: var(--blur-background-color);
-        border-radius: .5em;
-        padding: .5rem;
+        /* background-color: var(--blur-background-color); */
+        /* border-radius: .5em; */
+        /* padding: .5rem; */
+      }
+
+      .card-body {
+        .plugin-commands {
+          margin-top: 1em;
+          display: flex;
+          flex-direction: column;
+          gap: 0.5em;
+
+          .plugin-command {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1em;
+
+            .plugin-command-names {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 0.2em;
+              flex: 1;
+
+            }
+
+            .plugin-command-name {
+              display: inline-block;
+              font-weight: bold;
+              /* margin-right: 0.5em; */
+              border-radius: 999em;
+              padding: 0.2em 0.5em;
+              background-color: var(--blur-background-color);
+            }
+
+            .plugin-command-description {
+              flex: 1;
+              /* margin-left: 0.5em; */
+            }
+          }
+        }
       }
     }
   </style>
 </head>
 
 <body>
-  <!-- <img class="background-img"
-    src="https://cxl2020mc-1304820025.file.myqcloud.com/img/%E5%A3%81%E7%BA%B8/%E5%8E%9F%E7%A5%9E/%E5%8E%9F%E6%91%84/5.8%E5%A4%8F%E6%B4%BB/58d59efed3d0d6135e3edbf03172137b.png">
-  <header> -->
-  <div class="header-div card">
-    <h1>帮助</h1>
-  </div>
+  <!-- <img class="background-img" src="https://cxl2020mc-1304820025.file.myqcloud.com/img/%E5%A3%81%E7%BA%B8/%E5%8E%9F%E7%A5%9E/%E5%8E%9F%E6%91%84/5.8%E5%A4%8F%E6%B4%BB/58d59efed3d0d6135e3edbf03172137b.png"> -->
+  <header>
+    <div class="header-div">
+      <h1>帮助</h1>
+    </div>
   </header>
   <main>
     <div class="help-card">
       <div class="plugin-item card">
-        <div class="plugin-item-header">我是插件1的名称</div>
-        <div class="plugin-item-body">
-          <p>这是一个帮助页面，您可以在这里找到有关如何使用该应用程序的信息。</p>
-          <ul>
-            <li>功能1: 描述功能1的用途和使用方法。</li>
-            <li>功能2: 描述功能2的用途和使用方法。</li>
-            <li>功能3: 描述功能3的用途和使用方法。</li>
-          </ul>
+        <div class="card-header">我是插件1的名称</div>
+        <div class="card-body">
+          <p>这是一个帮助插件，您可以在这里找到有关如何使用该机器人的信息</p>
+          <div class="plugin-commands">
+            <div class="plugin-command">
+              <div class="plugin-command-names">
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+              </div>
+              <div class="plugin-command-description">
+                描述功能1的用途和使用方法
+              </div>
+            </div>
+            <div class="plugin-command">
+              <div class="plugin-command-names">
+                <div class="plugin-command-name">哒哒哒哒哒</div>
+              </div>
+              <div class="plugin-command-description">
+                描述功能2的用途和使用方法
+              </div>
+            </div>
+            <div class="plugin-command">
+              <div class="plugin-command-names">
+                <div class="plugin-command-name">哒哒哒哒哒</div>
+              </div>
+              <span class="plugin-command-description">
+                描述功能3的用途和使用方法s描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法
+              </span>
+            </div>
+          </div>
         </div>
       </div>
       <div class="plugin-item card">
         <div class="plugin-item-header">我是插件2的名称</div>
         <div class="plugin-item-body">
-          <p>这是一个帮助页面，您可以在这里找到有关如何使用该应用程序的信息。</p>
-          <ul>
-            <li>功能1: 描述功能1的用途和使用方法。</li>
-            <li>功能2: 描述功能2的用途和使用方法。</li>
-            <li>功能3: 描述功能3的用途和使用方法。</li>
-          </ul>
+          <p>这是一个帮助插件，您可以在这里找到有关如何使用该机器人的信息</p>
+          <div class="plugin-item-commands">
+            <div class="plugin-item-command">
+              <div class="plugin-item-command-name">help</div>描述功能1的用途和使用方法。
+            </div>
+            <div class="plugin-item-command">
+              <div class="plugin-item-command-name">help</div>描述功能2的用途和使用方法。
+            </div>
+            <div class="plugin-item-command">
+              <div class="plugin-item-command-name">help</div>描述功能3的用途和使用方法。
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="plugin-item card">
+        <div class="plugin-item-header">我是插件2的名称</div>
+        <div class="plugin-item-body">
+          <p>这是一个帮助插件，您可以在这里找到有关如何使用该机器人的信息</p>
+          <div class="plugin-item-commands">
+            <div class="plugin-item-command">
+              <div class="plugin-item-command-name">help</div>描述功能1的用途和使用方法。
+            </div>
+            <div class="plugin-item-command">
+              <div class="plugin-item-command-name">help</div>描述功能2的用途和使用方法。
+            </div>
+            <div class="plugin-item-command">
+              <div class="plugin-item-command-name">help</div>描述功能3的用途和使用方法。
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </main>
   <footer>
-    <div class="footer-info card">
+    <div class="footer-info">
       <p>代码由 cxl2020mc 编写</p>
       <p>由 cxl2020mc 编写的具有超级牛力的 AGbot2 渲染</p>
     </div>
-
   </footer>
 </body>
+
+</html>

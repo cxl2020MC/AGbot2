@@ -3,24 +3,113 @@
 {% block head %}
   {{ super() }}
   <style>
-    .card-help {
-      
+    .help-card {
+      /* display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-content: center; */
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(20em, 1fr));
+      gap: .5em;
+      padding: 1em;
+    }
+
+    .plugin-item {
+      flex: 1 1 20em;
+
+      .card-header {
+        font-size: 1.5em;
+        font-weight: bold;
+        margin-bottom: 0.5em;
+        /* background-color: var(--blur-background-color); */
+        /* border-radius: .5em; */
+        /* padding: .5rem; */
+      }
+
+      .card-body {
+        .plugin-commands {
+          margin-top: 1em;
+          display: flex;
+          flex-direction: column;
+          gap: 0.5em;
+
+          .plugin-command {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1em;
+
+            .plugin-command-names {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 0.2em;
+              flex: 1;
+
+            }
+
+            .plugin-command-name {
+              display: inline-block;
+              font-weight: bold;
+              /* margin-right: 0.5em; */
+              border-radius: 999em;
+              padding: 0.2em 0.5em;
+              background-color: var(--blur-background-color);
+            }
+
+            .plugin-command-description {
+              flex: 1;
+              /* margin-left: 0.5em; */
+            }
+          }
+        }
+      }
     }
   </style>
 {% endblock %}
-{% block header %}
-  <h1>帮助</h1>
+{% block header_title %}
+帮助
 {% endblock %}
 {% block content %}
-<div class="card card-help">
-  <div class="card-header">帮助</div>
-  <div class="card-body">
-    <p>这是一个帮助页面，您可以在这里找到有关如何使用该应用程序的信息。</p>
-    <ul>
-      <li>功能1: 描述功能1的用途和使用方法。</li>
-      <li>功能2: 描述功能2的用途和使用方法。</li>
-      <li>功能3: 描述功能3的用途和使用方法。</li>
-    </ul>
-  </div>
-</div>
+    <div class="help-card">
+      <div class="plugin-item card">
+        <div class="card-header">我是插件1的名称</div>
+        <div class="card-body">
+          <p>这是一个帮助插件，您可以在这里找到有关如何使用该机器人的信息</p>
+          <div class="plugin-commands">
+            <div class="plugin-command">
+              <div class="plugin-command-names">
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+                <div class="plugin-command-name">help</div>
+              </div>
+              <div class="plugin-command-description">
+                描述功能1的用途和使用方法
+              </div>
+            </div>
+            <div class="plugin-command">
+              <div class="plugin-command-names">
+                <div class="plugin-command-name">哒哒哒哒哒</div>
+              </div>
+              <div class="plugin-command-description">
+                描述功能2的用途和使用方法
+              </div>
+            </div>
+            <div class="plugin-command">
+              <div class="plugin-command-names">
+                <div class="plugin-command-name">哒哒哒哒哒</div>
+              </div>
+              <span class="plugin-command-description">
+                描述功能3的用途和使用方法s描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 {% endblock %}

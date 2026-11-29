@@ -103,6 +103,7 @@ class AiChatManager:
             self._tool_call_manager.add_tools(tool_calls)
 
         log.debug(f"已注册工具函数: {self._tool_call_manager.get_tools_list()}")
+        self._ai_api_error_count = 0
 
     async def add_message(self, message: ChatCompletionMessageParam):
         self.ai_messages.append(message)
@@ -163,6 +164,19 @@ class AiChatManager:
         log.debug(f"AI响应: {completion}")
         return completion
 
+    async def use_ai_safe(self, messages: Sequence[ChatCompletionMessageParam]):
+        try:
+            await self.use_ai(messages)
+            self._ai_api_error_count = 0
+        except openai.APIError:
+            log.exception("AI请求失败")
+            self._ai_api_error_count += 1
+            if self._ai_api_error_count >= 3:
+                log.error("连续3次AI请求失败，清理上下文消息以尝试恢复。")
+                await self.clear_messages()
+                self._ai_api_error_count = 0
+            raise
+
     async def handle_ai(
         self,
         messages: Iterable[ChatCompletionMessageParam] | None = None,
@@ -189,7 +203,10 @@ class AiChatManager:
         tool_calls = ai_ret_messages.tool_calls
 
         await self.add_message(
-            cast(ChatCompletionMessageParam, ai_ret_messages.to_dict(mode="json", exclude_defaults=True))
+            cast(
+                ChatCompletionMessageParam,
+                ai_ret_messages.to_dict(mode="json", exclude_defaults=True),
+            )
         )
         if tool_calls:
             tool_call_scene = tool_calls_utils.ToolScene(

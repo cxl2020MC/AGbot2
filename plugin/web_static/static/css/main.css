@@ -1,6 +1,12 @@
 :root {
-    --background-color: rgb(250 250 250);
-    --text-color: #000;
+    color-scheme: light dark;
+}
+
+:root {
+    --background-color: #E7F4F9;
+    --card-background-color: #D4E5EE;
+    --text-color: #022030;
+    --text-color-muted: #8AA0AC;
     --blur-background-color: rgb(255 255 255 / 0.3);
     --blur-background-color-hover: rgb(255 255 255 / 0.5);
     --blur-filter: blur(1em);
@@ -11,8 +17,10 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --background-color: #121212;
-        --text-color: #fff;
+        --background-color: #001E2E;
+        --card-background-color: #032D44;
+        --text-color: #E7F4F9;
+        --text-color-muted: #8AA0AC;
         --blur-background-color: rgba(0 0 0 / 0.3)
     }
 
@@ -25,8 +33,9 @@
     box-sizing: border-box;
 }
 
-:root {
-    color-scheme: light dark;
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
 }
 
 /* html {
@@ -35,10 +44,31 @@
 } */
 
 .card {
-    background-color: var(--blur-background-color);
+    background-color: var(--card-background-color);
     border: var(--card-border);
     border-radius: var(--card-border-radius);
     backdrop-filter: var(--blur-filter);
     padding: 1em;
-    margin: 1em;
+    /* margin: 1em; */
+    /* box-shadow: 0.3em 0.3em 1em .5em rgba(0 0 0 / 0.1); */
+}
+
+.header-div {
+    padding: 1em;
+
+    h1 {
+        margin: 0;
+    }
+}
+
+.footer-info {
+    padding: 1em;
+    color: var(--text-color-muted);
+    display: flex;
+    justify-content: space-between;
+
+    /* text-align: center; */
+    p {
+        margin: .5em 0;
+    }
 }

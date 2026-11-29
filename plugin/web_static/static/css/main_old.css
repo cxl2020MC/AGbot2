@@ -1,0 +1,47 @@
+:root {
+    color-scheme: light dark;
+}
+
+:root {
+    --background-color: #e6f0ff;
+    --text-color: #000;
+    --blur-background-color: rgb(255 255 255 / 0.3);
+    --blur-background-color-hover: rgb(255 255 255 / 0.5);
+    --blur-filter: blur(1em);
+    --card-border: 1px solid var(--blur-background-color);
+    --card-border-radius: 1em;
+}
+
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background-color: #121212;
+        --text-color: #fff;
+        --blur-background-color: rgba(0 0 0 / 0.3)
+    }
+
+    img {
+        filter: brightness(75%)
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+
+
+/* html {
+    background-color: var(--background-color);
+    color: var(--text-color);
+} */
+
+.card {
+    background-color: var(--blur-background-color);
+    border: var(--card-border);
+    border-radius: var(--card-border-radius);
+    backdrop-filter: var(--blur-filter);
+    padding: 1em;
+    margin: 1em;
+    box-shadow: 0.3em 0.3em 1em .5em rgba(0 0 0 / 0.1);
+}
