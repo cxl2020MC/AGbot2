@@ -86,7 +86,7 @@ async def search_memory(
     user_open_id: str | None = None,
     *,
     filter_score: float = 0.7,
-    filter_object_ids: list[str] | None = None,
+    filter_object_ids: list[ObjectId] | None = None,
 ):
     db_collection = await get_collection()
     embedding = await get_embedding(content)
@@ -225,7 +225,7 @@ async def search_memory_by_keywords(
     match_keywords: list[str],
     limit: int = 10,
     *,
-    filter_object_ids: list[str] | None = None,
+    filter_object_ids: list[ObjectId] | None = None,
 ):
     db_collection = await get_collection()
     db_results = await (
