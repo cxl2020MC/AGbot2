@@ -86,7 +86,7 @@ async def search_memory(
     group_open_id: str | None = None,
     user_open_id: str | None = None,
     *,
-    filter_score: float = 0.7,
+    filter_score: float = 0.85,
     filter_object_ids: list[ObjectId] | None = None,
 ):
     db_collection = await get_collection()
