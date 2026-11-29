@@ -86,7 +86,7 @@ async def search_memory(
     group_open_id: str | None = None,
     user_open_id: str | None = None,
     *,
-    filter_score: float = 0.85,
+    filter_score: float = 0.80,
     filter_object_ids: list[ObjectId] | None = None,
 ):
     db_collection = await get_collection()
@@ -391,7 +391,9 @@ async def memory_embedding_update():
     async for memory in memories_without_embedding:
         log.info(f"更新记忆向量: {memory['_id']}")
         memory_obj = Memory.model_validate(memory)
-        memory_obj.embedding = await get_embedding(f"title: none | text: {memory_obj.content}")
+        memory_obj.embedding = await get_embedding(
+            f"title: none | text: {memory_obj.content}"
+        )
         await update_memory(str(memory_obj.id), memory_obj, update_embedding=True)
 
 
@@ -404,9 +406,12 @@ if __name__ == "__main__":
     #     )
     # asyncio.run(update_memory_test())
     async def test():
-        await memory_embedding_update()
-        # await search_memory(
-        #     "米葱苓sama🅥⁧~喵⁧‭[3D8574CD681F77EE1448095A26ED5F9A]: 去哪开gemini", limit=10
-        # )
+        # await memory_embedding_update()
+        await search_memory(
+            "米葱苓sama🅥⁧~喵⁧‭[3D8574CD681F77EE1448095A26ED5F9A]: 去哪开gemini",
+            limit=10,
+            filter_score=0.5,
+            group_open_id="43B1153183A9A18A70D9BE5B07C8D45B",
+        )
 
     asyncio.run(test())
