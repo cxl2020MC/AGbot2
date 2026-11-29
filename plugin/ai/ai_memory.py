@@ -16,7 +16,8 @@ from qqbot.log import logger as log
 from qqbot.utils import db
 
 client = openai.AsyncOpenAI(
-    base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1"), api_key=os.getenv("OLLAMA_API_KEY", "ollama")
+    base_url=os.getenv("LLAMA_BASE_URL", "http://localhost:11434/v1"),
+    api_key=os.getenv("LLAMA_API_KEY", "ollama"),
 )
 db_collection: db.AsyncCollection | None = None
 _memory_cleanup_task: asyncio.Task[None] | None = None
