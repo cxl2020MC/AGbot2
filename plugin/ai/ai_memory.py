@@ -90,7 +90,7 @@ async def search_memory(
     filter_object_ids: list[ObjectId] | None = None,
 ):
     db_collection = await get_collection()
-    embedding = await get_embedding(content)
+    embedding = await get_embedding(f"task: search result | query: {content}")
     pipeline = [
         {
             "$vectorSearch": {
@@ -189,7 +189,7 @@ class Memory(BaseModel):
 
 async def write_memory(memory: Memory):
     if memory.embedding is None:
-        embedding = await get_embedding(memory.content)
+        embedding = await get_embedding(f"title: none | text: {memory.content}")
         memory.embedding = embedding
     memory_dict = memory.model_dump(by_alias=True)
     db_collection = await get_collection()
@@ -205,7 +205,7 @@ async def update_memory(
 ):
     db_collection = await get_collection()
     model_exclude = {"id", "embedding"}
-    if memory.embedding is None and update_embedding:
+    if update_embedding:
         embedding = await get_embedding(memory.content)
         memory.embedding = embedding
         model_exclude.remove("embedding")
@@ -387,14 +387,12 @@ async def memory_cleanup_loop():
 async def memory_embedding_update():
     log.info("启动记忆向量更新任务...")
     db_collection = await get_collection()
-    memories_without_embedding = await db_collection.find({"embedding": None}).to_list(
-        length=100
-    )
-    if memories_without_embedding:
-        log.info(f"更新记忆向量: {len(memories_without_embedding)} 条")
-        for memory in memories_without_embedding:
-            memory_obj = Memory.model_validate(memory)
-            await update_memory(str(memory_obj.id), memory_obj, update_embedding=True)
+    memories_without_embedding = db_collection.find()
+    async for memory in memories_without_embedding:
+        log.info(f"更新记忆向量: {memory['_id']}")
+        memory_obj = Memory.model_validate(memory)
+        memory_obj.embedding = await get_embedding(f"title: none | text: {memory_obj.content}")
+        await update_memory(str(memory_obj.id), memory_obj, update_embedding=True)
 
 
 if __name__ == "__main__":
@@ -407,8 +405,8 @@ if __name__ == "__main__":
     # asyncio.run(update_memory_test())
     async def test():
         await memory_embedding_update()
-        await search_memory(
-            "米葱苓sama🅥⁧~喵⁧‭[3D8574CD681F77EE1448095A26ED5F9A]: 去哪开gemini", limit=10
-        )
+        # await search_memory(
+        #     "米葱苓sama🅥⁧~喵⁧‭[3D8574CD681F77EE1448095A26ED5F9A]: 去哪开gemini", limit=10
+        # )
 
     asyncio.run(test())
