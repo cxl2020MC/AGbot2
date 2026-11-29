@@ -113,14 +113,12 @@ async def search_memory(
             "$project": {"embedding": 0},
         },
     ]
-    if (group_open_id or user_open_id) and "$and" not in pipeline[0]["$vectorSearch"][
-        "filter"
-    ]:
-        pipeline[0]["$vectorSearch"]["filter"]["$and"] = []
+
+    vfilter = pipeline[0]["$vectorSearch"]["filter"]
 
     if group_open_id:
         log.debug(f"搜索记忆时的群ID: {group_open_id}")
-        pipeline[0]["$vectorSearch"]["filter"]["$and"].append(
+        vfilter.setdefault("$and", []).append(
             {
                 "$or": [
                     {"group_open_id": group_open_id},
@@ -130,7 +128,7 @@ async def search_memory(
         )
     if user_open_id:
         log.debug(f"搜索记忆时的用户ID: {user_open_id}")
-        pipeline[0]["$vectorSearch"]["filter"]["$and"].append(
+        vfilter.setdefault("$and", []).append(
             {
                 "$or": [
                     {"user_open_id": user_open_id},
@@ -140,9 +138,7 @@ async def search_memory(
         )
     if filter_object_ids:
         log.debug(f"搜索记忆时过滤的ObjectId: {filter_object_ids}")
-        pipeline[0]["$vectorSearch"]["filter"].update(
-            {"_id": {"$nin": filter_object_ids}}
-        )
+        vfilter.setdefault("$and", []).append({"_id": {"$nin": filter_object_ids}})
     db_results = await (await db_collection.aggregate(pipeline)).to_list()
     log.debug(f"搜索记忆原始结果: {db_results}")
     results = [Memory.model_validate(memory) for memory in db_results]
