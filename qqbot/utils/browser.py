@@ -21,15 +21,23 @@ async def close_browser():
         await browser.close()
 
 
-async def screenshot(url: str, *, full_page: bool = True, device_scale_factor: int = 2) -> bytes:
+async def screenshot(
+    url: str,
+    *,
+    full_page: bool = True,
+    device_scale_factor: int = 2,
+    font_size_scale: float | None = None,
+) -> bytes:
     browser = await get_browser()
     context = await browser.new_context(
-        viewport={"width": 1920, "height": 1080}, device_scale_factor=device_scale_factor
+        viewport={"width": 1920, "height": 1080},
+        device_scale_factor=device_scale_factor,
     )
     try:
         page = await context.new_page()
         await page.goto(url)
         await page.wait_for_load_state("networkidle")
+        page.add_style_tag(content=f"html {{ font-size: {font_size}% !important; }}") if font_size is not None else None
         screenshot_bytes = await page.screenshot(full_page=full_page)
         await page.close()
         return screenshot_bytes
