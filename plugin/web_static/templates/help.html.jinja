@@ -77,7 +77,7 @@
           <div class="card-body">
             <p>{{ plugin.description }}</p>
             <div class="plugin-commands">
-              {% for command_names, command_class in plugin.get_all_command_event_listeners() %}
+              {% for command_names, command_class in plugin.get_all_command_event_listeners().items() %}
               <div class="plugin-command">
                 <div class="plugin-command-names">
                   {% for command_name in command_names %}
