@@ -25,7 +25,7 @@ async def screenshot(
     url: str,
     *,
     full_page: bool = True,
-    device_scale_factor: int = 2,
+    device_scale_factor: int = 1,
     font_size_scale: float | None = None,
 ) -> bytes:
     browser = await get_browser()
@@ -37,7 +37,9 @@ async def screenshot(
         page = await context.new_page()
         await page.goto(url)
         await page.wait_for_load_state("networkidle")
-        await page.add_style_tag(content=f"html {{ font-size: {font_size_scale*100}% !important; }}") if font_size_scale is not None else None
+        await page.add_style_tag(
+            content=f"html {{ font-size: {font_size_scale * 100}% !important; }}"
+        ) if font_size_scale is not None else None
         screenshot_bytes = await page.screenshot(full_page=full_page)
         await page.close()
         return screenshot_bytes
