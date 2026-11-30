@@ -42,7 +42,7 @@ async def bing_command(event_data: qq_message.Message, bot: QQ_Bot):
                 msg_type=send_message.GroupMessageType.MARKDOWN,
                 markdown=send_message.MessageMarkdown(
                     content=f"""必应每日一图: 
-![]({img_url})
+![{image_data.get("title", "")}]({img_url})
 {image_data.get("title", "")}
 {image_data.get("copyright", "")}""",
                 ),
