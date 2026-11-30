@@ -39,6 +39,7 @@ async def bing_command(event_data: qq_message.Message, bot: QQ_Bot):
         await bot.qq_api.send_group_message(
             event_data.group_openid,
             send_message.GroupMessage(
+                msg_type=send_message.GroupMessageType.MARKDOWN,
                 markdown=send_message.MessageMarkdown(
                     content=f"""必应每日一图: 
 ![]({img_url})
