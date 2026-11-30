@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 
-from plugin import browser, command, echo
+from plugin import browser, command, echo, help
 from plugin.ai import ai
 from qqbot import qq_bot
 
@@ -13,6 +13,8 @@ async def main():
     qq.plugin_manager.add_plugin(command.plugin)
     qq.plugin_manager.add_plugin(ai.plugin)
     qq.plugin_manager.add_plugin(browser.plugin)
+    qq.plugin_manager.add_plugin(help.plugin)
+
     await qq.run()
 
 
