@@ -18,7 +18,7 @@ async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
             plugin_list=bot.plugin_manager.plugins,
         )
         create_file_path = data_utils.DataDir / "help.html"
-        await create_file_path.parent.write_text(help_content, encoding="utf-8")
+        await create_file_path.write_text(help_content, encoding="utf-8")
 
         bytes_content = help_content.encode("utf-8")
         data_url = await data_url_utils.get_data_url_by_bytes(
