@@ -10,8 +10,6 @@ browser: Browser | None = None
 def use_time_get_color_scheme():
     hour = datetime.now().hour
     color_scheme = "light" if 6 <= hour < 18 else "dark"
-    if color_scheme not in ("light", "dark"):
-        color_scheme = "light"
     return color_scheme
 
 
