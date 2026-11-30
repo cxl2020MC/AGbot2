@@ -21,7 +21,7 @@ async def get_data_url(file_path):
 
 env.globals.update(
     {
-        "get_data_url": data_url_utils.get_data_url_by_file,
+        "get_data_url": get_data_url,
         "template_path": template_path,
         "static_path": static_path,
     }

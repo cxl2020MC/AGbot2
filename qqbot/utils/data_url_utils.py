@@ -41,7 +41,7 @@ if __name__ == "__main__":
     import asyncio
 
     async def main():
-        data_url = await get_data_url_by_file("plugin/web_static/static/favicon.ico")
+        data_url = await get_data_url_by_file("main.py")
         print(data_url)
 
     asyncio.run(main())
