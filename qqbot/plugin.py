@@ -149,17 +149,17 @@ class Plugin:
 
     def on_command(
         self,
-        command: tuple[str, ...],
+        commands: tuple[str, ...],
         command_name: str | None = None,
         command_description: str | None = None,
     ):
 
         def decorator(func: MeaasgePluginEventListenerFunction):
             self.register_command_event_listener(
-                command,
+                commands,
                 CommandListener(
                     function=func,
-                    command=command[0],
+                    commands=commands,
                     command_name=command_name,
                     command_description=command_description,
                 ),
@@ -198,7 +198,7 @@ class Plugin:
                 await command_listener.function(event_data, bot_obj)
             except Exception as e:  # noqa: BLE001
                 log.exception(
-                    f"插件 {self.name} 的命令 {command_listener.command} 执行失败: {e}"
+                    f"插件 {self.name} 的命令 {command_listener.command_name} 执行失败: {e}"
                 )
 
 
@@ -219,6 +219,6 @@ class MessageListener:
 class CommandListener:
     function: MeaasgePluginEventListenerFunction
 
-    command: str
+    commands: tuple[str, ...]
     command_name: str | None = None
     command_description: str | None = None
