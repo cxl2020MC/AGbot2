@@ -2,7 +2,7 @@ from qqbot import plugin, qq_api
 from qqbot.qq_bot import QQ_Bot
 from qqbot.types.qq_api import api_type, send_message
 from qqbot.types.qq_events import qq_message
-from qqbot.utils import browser, data_url_utils, data_utils, jinja_utils
+from qqbot.utils import browser_utils, data_url_utils, data_utils, jinja_utils
 
 plugin = plugin.Plugin("help", "一个简单的帮助插件", "1.0.0")
 
@@ -24,7 +24,7 @@ async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
         data_url = await data_url_utils.get_data_url_by_bytes(
             bytes_content, "text/html"
         )
-        img_bytes = await browser.screenshot(data_url, font_size_scale=2)
+        img_bytes = await browser_utils.screenshot(data_url, font_size_scale=2)
         await (await bot.qq_api.get_file_uploader()).auto_update_file(
             type=api_type.ApiType.GROUP,
             open_id=event_data.group_openid,

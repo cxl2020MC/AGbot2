@@ -27,6 +27,7 @@ async def screenshot(
     full_page: bool = True,
     device_scale_factor: int = 1,
     font_size_scale: float | None = None,
+    color_scheme: str | None = None,
 ) -> bytes:
     browser = await get_browser()
     context = await browser.new_context(

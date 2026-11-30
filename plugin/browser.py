@@ -5,7 +5,7 @@ from qqbot.qq_bot import QQ_Bot
 # from qqbot.types.qq_api import send_message
 from qqbot.types.qq_api import api_type
 from qqbot.types.qq_events import qq_message
-from qqbot.utils import browser
+from qqbot.utils import browser_utils
 
 # lazy import os
 
@@ -17,7 +17,7 @@ async def screenshot_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
     if isinstance(event_data, qq_message.GroupMessage):
         url = event_data.content.strip().split()[1]
-        img_bytes = await browser.screenshot(url)
+        img_bytes = await browser_utils.screenshot(url)
         await (await bot.qq_api.get_file_uploader()).auto_update_file(
             type=api_type.ApiType.GROUP,
             open_id=event_data.group_openid,

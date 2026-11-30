@@ -2,8 +2,6 @@ from typing import TYPE_CHECKING
 lazy import base64
 lazy import hashlib
 
-from qqbot.types.qq_api import api_type
-
 from . import http_client
 from .log import logger as log
 from .types.qq_api import (
@@ -13,10 +11,13 @@ from .types.qq_api import (
     send_message,
     user_info,
 )
+from .utils import limited_size_dict
 
 if TYPE_CHECKING:
     import anyio
     from pydantic import BaseModel
+
+    from qqbot.types.qq_api import api_type
 
     from .qq_bot import QQ_Bot
 
@@ -30,6 +31,9 @@ class QQ_Api:
         self.QQ_BOT = QQ_BOT
         self._group_info_cache: dict[str, group_info.GroupInfo] = {}
         self._bot_info_cache: group_bot_info.GroupBotInfo | None = None
+        self._group_message_message_seq: limited_size_dict.LimitedSizeDict[str, int] = (
+            limited_size_dict.LimitedSizeDict(size_limit=100)
+        )
 
     async def send_group_message(
         self, group_openid: str, message: send_message.GroupMessage
@@ -50,6 +54,18 @@ class QQ_Api:
             f"v2/users/{user_openid}/messages", json=data
         )
         return send_message.PrivateMessageResponse.model_validate(requests)
+
+    async def send_message(
+        self,
+        open_id: str,
+        message: send_message.GroupMessage | send_message.PrivateMessage,
+    ):
+        if isinstance(message, send_message.GroupMessage):
+            return await self.send_group_message(open_id, message)
+        elif isinstance(message, send_message.PrivateMessage):
+            return await self.send_private_message(open_id, message)
+        else:
+            raise TypeError(f"不支持的消息类型: {type(message)}")
 
     async def _get_group_info(self, group_openid: str):
         data = await self.QQ_BOT.get_qqbot_api(f"v2/groups/{group_openid}/info")
