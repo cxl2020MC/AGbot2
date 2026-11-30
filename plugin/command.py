@@ -32,13 +32,31 @@ async def about_command(event_data: qq_message.Message, bot: QQ_Bot):
         await bot.qq_api.send_group_message(
             event_data.group_openid,
             send_message.GroupMessage(
-                content="""关于信息:
+                content=f"""关于信息:
 AGbot2 - QQ机器人框架
-版本: 3.0.0
+版本: 2.0.0({await get_commit_hash(short=True)})
 作者: cxl2020MC
 仓库地址: https://github.com/cxl2020MC/AGbot2"""
             ),
         )
+
+
+async def get_commit_hash(short=False, cwd=None):
+    cmd = ["git", "rev-parse"]
+    if short:
+        cmd.append("--short")
+    cmd.append("HEAD")
+
+    proc = await asyncio.create_subprocess_exec(
+        *cmd,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await proc.communicate()
+    if proc.returncode != 0:
+        raise RuntimeError(stderr.decode().strip())
+    return stdout.decode().strip()
 
 
 @plugin.on_command(
