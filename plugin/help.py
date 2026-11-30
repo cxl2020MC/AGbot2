@@ -14,7 +14,7 @@ async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
     if isinstance(event_data, qq_message.GroupMessage):
         # group_openid = event_data.group_openid
-        help_content = template.render(
+        help_content = await template.render_async(
             plugin_list=bot.plugin_manager.plugins,
         )
         create_file_path = data_utils.DataDir / "help.html"
