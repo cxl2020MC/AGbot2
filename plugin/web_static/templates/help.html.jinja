@@ -71,45 +71,27 @@
 {% endblock %}
 {% block content %}
     <div class="help-card">
-      <div class="plugin-item card">
-        <div class="card-header">我是插件1的名称</div>
-        <div class="card-body">
-          <p>这是一个帮助插件，您可以在这里找到有关如何使用该机器人的信息</p>
-          <div class="plugin-commands">
-            <div class="plugin-command">
-              <div class="plugin-command-names">
-                <div class="plugin-command-name">help</div>
-                <div class="plugin-command-name">help</div>
-                <div class="plugin-command-name">help</div>
-                <div class="plugin-command-name">help</div>
-                <div class="plugin-command-name">help</div>
-                <div class="plugin-command-name">help</div>
-                <div class="plugin-command-name">help</div>
-                <div class="plugin-command-name">help</div>
-                <div class="plugin-command-name">help</div>
+      {% for plugin in plugin_list %}
+        <div class="plugin-item card">
+          <div class="card-header">{{ plugin.name }}</div>
+          <div class="card-body">
+            <p>{{ plugin.description }}</p>
+            <div class="plugin-commands">
+              {% for command_names, command_class in plugin.get_all_command_event_listeners() %}
+              <div class="plugin-command">
+                <div class="plugin-command-names">
+                  {% for command_name in command_names %}
+                    <div class="plugin-command-name">{{ command_name }}</div>
+                  {% endfor %}
+                </div>
+                <div class="plugin-command-description">
+                  {{ command_class.command_description }}
+                </div>
               </div>
-              <div class="plugin-command-description">
-                描述功能1的用途和使用方法
-              </div>
-            </div>
-            <div class="plugin-command">
-              <div class="plugin-command-names">
-                <div class="plugin-command-name">哒哒哒哒哒</div>
-              </div>
-              <div class="plugin-command-description">
-                描述功能2的用途和使用方法
-              </div>
-            </div>
-            <div class="plugin-command">
-              <div class="plugin-command-names">
-                <div class="plugin-command-name">哒哒哒哒哒</div>
-              </div>
-              <span class="plugin-command-description">
-                描述功能3的用途和使用方法s描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法描述功能3的用途和使用方法
-              </span>
+              {% endfor %}
             </div>
           </div>
         </div>
-      </div>
+      {% endfor %}
     </div>
 {% endblock %}
