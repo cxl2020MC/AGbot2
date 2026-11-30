@@ -17,7 +17,7 @@ async def get_bing_image_data(index: int = 0, num: int = 1) -> list[dict]:
     response = await http_client.get(
         API_URL, params={"format": "js", "idx": index, "n": num}
     )
-    ret_data = await response.json()
+    ret_data = response.json()
     log.debug(f"获取的必应图片数据: {ret_data}")
     return ret_data.get("images", [])
 
