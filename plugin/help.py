@@ -24,7 +24,7 @@ async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
         data_url = await data_url_utils.get_data_url_by_bytes(
             bytes_content, "text/html"
         )
-        img_bytes = await browser.screenshot(data_url)
+        img_bytes = await browser.screenshot(data_url, device_scale_factor=4)
         await (await bot.qq_api.get_file_uploader()).auto_update_file(
             type=api_type.ApiType.GROUP,
             open_id=event_data.group_openid,

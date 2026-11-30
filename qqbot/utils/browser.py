@@ -21,10 +21,10 @@ async def close_browser():
         await browser.close()
 
 
-async def screenshot(url: str, full_page: bool = True):
+async def screenshot(url: str, *, full_page: bool = True, device_scale_factor: int = 2) -> bytes:
     browser = await get_browser()
     context = await browser.new_context(
-        viewport={"width": 1920, "height": 1080}, device_scale_factor=2
+        viewport={"width": 1920, "height": 1080}, device_scale_factor=device_scale_factor
     )
     try:
         page = await context.new_page()
