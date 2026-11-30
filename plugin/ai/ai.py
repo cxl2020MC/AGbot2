@@ -186,7 +186,11 @@ class AIPlugin:
                 message_reference=send_message.MessageReference(message_id=ref_msg_idx)
                 if ref_msg_idx
                 else None,
-                msg_seq=tool_scene.run_count if ref_msg_idx else None,
+                msg_seq=bot.qq_api.GROUP_MESSAGES_SEQ_MANAGER.get_group_message_seq(
+                    ref_msg_idx
+                )
+                if ref_msg_idx
+                else None,
             ),
         )
         log.debug(f"发送消息返回: {return_data}")

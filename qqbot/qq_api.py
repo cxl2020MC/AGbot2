@@ -26,14 +26,30 @@ def _from_model_to_json(model: BaseModel) -> dict:
     return model.model_dump(exclude_none=True)
 
 
+class GroupMessageSeqManager:
+    def __init__(self, size_limit: int = 100):
+        self._group_message_message_seq: limited_size_dict.LimitedSizeDict[str, int] = (
+            limited_size_dict.LimitedSizeDict(size_limit=size_limit)
+        )
+
+    def get_group_message_seq(self, message_id: str) -> int:
+        seq = self._group_message_message_seq.get(message_id, 1)
+        log.debug(f"获取群 {message_id} 的消息序列号: {seq}")
+        self.increment_group_message_seq(message_id)
+        return seq
+
+    def increment_group_message_seq(self, message_id: str, amount: int = 1):
+        self._group_message_message_seq[message_id] = (
+            self._group_message_message_seq.get(message_id, 1) + amount
+        )
+
+
 class QQ_Api:
     def __init__(self, QQ_BOT: QQ_Bot):
         self.QQ_BOT = QQ_BOT
+        self.GROUP_MESSAGES_SEQ_MANAGER = GroupMessageSeqManager()
         self._group_info_cache: dict[str, group_info.GroupInfo] = {}
         self._bot_info_cache: group_bot_info.GroupBotInfo | None = None
-        self._group_message_message_seq: limited_size_dict.LimitedSizeDict[str, int] = (
-            limited_size_dict.LimitedSizeDict(size_limit=100)
-        )
 
     async def send_group_message(
         self, group_openid: str, message: send_message.GroupMessage
