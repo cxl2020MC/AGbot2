@@ -20,10 +20,13 @@
       flex-direction: row;
       flex-wrap: wrap;
       align-content: center; */
-      display: grid;
+
+      /* display: grid;
       grid-template-columns: repeat(auto-fit, minmax(20em, 1fr));
       gap: .5em;
-      padding: 1em;
+      padding: 1em; */
+      
+      margin: 1em;
     }
 
     .plugin-item {
@@ -170,6 +173,14 @@
       <p>由 cxl2020mc 编写的具有超级牛力的 AGbot2 渲染</p>
     </div>
   </footer>
+  <script type="module">
+    import { MasonryGrid } from "https://cdn.jsdmirror.com/npm/smart-masonry-grid/+esm"
+    const grid = new MasonryGrid(document.querySelector('.help-card'), {
+      columns: 2,
+      gap: 16,
+      virtualize: false
+    });
+  </script>
 </body>
 
 </html>

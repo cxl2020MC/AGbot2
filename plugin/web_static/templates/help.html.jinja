@@ -12,6 +12,8 @@
       grid-template-columns: repeat(auto-fit, minmax(20em, 1fr));
       gap: .5em;
       padding: 1em;
+
+      margin: 1em;
     }
 
     .plugin-item {
@@ -96,4 +98,12 @@
         </div>
       {% endfor %}
     </div>
+  <script type="module">
+    import { MasonryGrid } from "https://cdn.jsdmirror.com/npm/smart-masonry-grid/+esm"
+    const grid = new MasonryGrid(document.querySelector('.help-card'), {
+      columns: 2,
+      gap: 16,
+      virtualize: false
+    });
+  </script>
 {% endblock %}
