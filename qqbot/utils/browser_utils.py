@@ -1,12 +1,13 @@
 import os
 lazy from datetime import datetime
+from typing import Literal
 
 lazy from playwright.async_api import Browser, async_playwright
 
 browser: Browser | None = None
 
 
-def use_time_get_color_scheme() -> str:
+def use_time_get_color_scheme():
     hour = datetime.now().hour
     color_scheme = "light" if 6 <= hour < 18 else "dark"
     if color_scheme not in ("light", "dark"):
@@ -36,12 +37,13 @@ async def screenshot(
     full_page: bool = True,
     device_scale_factor: int = 1,
     font_size_scale: float | None = None,
-    color_scheme: str | None = None,
+    color_scheme: Literal["light", "dark"] | None = None,
 ) -> bytes:
     browser = await get_browser()
     context = await browser.new_context(
         viewport={"width": 1920, "height": 1080},
         device_scale_factor=device_scale_factor,
+        color_scheme=color_scheme,
     )
     try:
         page = await context.new_page()
