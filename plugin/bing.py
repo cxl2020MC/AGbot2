@@ -44,8 +44,7 @@ async def bing_command(event_data: qq_message.Message, bot: QQ_Bot):
                     content=f"""必应每日一图: 
 ![]({img_url})
 {image_data.get("title", "")}
-{image_data.get("copyright", "")}
-{img_url}""",
+{image_data.get("copyright", "")}""",
                 ),
             ),
         )
