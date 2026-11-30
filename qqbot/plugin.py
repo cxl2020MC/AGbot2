@@ -67,7 +67,7 @@ class Plugin:
         self._MessageEventListeners: dict[
             bot_event.MessageEventType, list[MessageListener]
         ] = {}
-        self._CommandEventListeners: dict[tuple[str, ...], list[CommandListener]] = {}
+        self._CommandEventListeners: list[CommandListener] = []
 
     def register_event_listener(self, event_type: QQEventType, listener: EventListener):
         if event_type not in self._EventListeners:
@@ -101,22 +101,20 @@ class Plugin:
         return self._MessageEventListeners
 
     def register_command_event_listener(
-        self, commands: tuple[str, ...], listener: CommandListener
+        self, listener: CommandListener
     ):
-        if commands not in self._CommandEventListeners:
-            self._CommandEventListeners[commands] = []
-        log.debug(f"插件 {self.name} 注册命令事件监听器: {commands}[{listener}]")
-        self._CommandEventListeners[commands].append(listener)
+        log.debug(f"插件 {self.name} 注册命令事件监听器: {listener}")
+        self._CommandEventListeners.append(listener)
 
     def get_all_command_event_listeners(self):
         return self._CommandEventListeners
 
     def get_command_event_listeners(self, command: str):
         find_commands: list[CommandListener] = []
-        for cmd, listeners in self._CommandEventListeners.items():
-            if command in cmd:
-                log.debug(f"插件 {self.name} 匹配到命令 {command} : {listeners}")
-                find_commands.extend(listeners)
+        for listener in self._CommandEventListeners:
+            if command in listener.commands:
+                log.debug(f"插件 {self.name} 匹配到命令 {command} : {listener}")
+                find_commands.append(listener)
         if not find_commands:
             log.debug(f"插件 {self.name} 未匹配到命令 {command}")
         elif len(find_commands) > 1:
@@ -156,7 +154,6 @@ class Plugin:
 
         def decorator(func: MeaasgePluginEventListenerFunction):
             self.register_command_event_listener(
-                commands,
                 CommandListener(
                     function=func,
                     commands=commands,
