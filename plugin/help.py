@@ -1,6 +1,6 @@
-from qqbot import plugin
+from qqbot import plugin, qq_api
 from qqbot.qq_bot import QQ_Bot
-from qqbot.types.qq_api import send_message
+from qqbot.types.qq_api import api_type, send_message
 from qqbot.types.qq_events import qq_message
 from qqbot.utils import browser, data_url_utils, data_utils, jinja_utils
 
@@ -13,7 +13,7 @@ template = jinja_utils.env.get_template("help.html.jinja")
 async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
     if isinstance(event_data, qq_message.GroupMessage):
-        group_openid = event_data.group_openid
+        # group_openid = event_data.group_openid
         help_content = template.render(
             plugin_list=bot.plugin_manager.plugins,
         )
@@ -21,8 +21,15 @@ async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
         await create_file_path.parent.write_text(help_content, encoding="utf-8")
 
         bytes_content = help_content.encode("utf-8")
-        data_url = await data_url_utils.get_data_url_by_bytes(bytes_content, "text/html")
-        await browser.screenshot(data_url)
-        await bot.qq_api.send_group_message(
-            group_openid, send_message.GroupMessage(content=help_content)
+        data_url = await data_url_utils.get_data_url_by_bytes(
+            bytes_content, "text/html"
+        )
+        img_bytes = await browser.screenshot(data_url)
+        await (await bot.qq_api.get_file_uploader()).auto_update_file(
+            type=api_type.ApiType.GROUP,
+            open_id=event_data.group_openid,
+            file_type=qq_api.file_update.FileType.图片,
+            file_name="screenshot.jpg",
+            file_data=img_bytes,
+            srv_send_msg=True,
         )
