@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 
 async def get_data_url_by_file(path: PathLike[str]):
-    mime_type, _ = await get_filename_minetype(path)
+    mime_type = await get_filename_minetype(path)
     if mime_type is None:
         raise ValueError(f"无法猜测文件的MIME类型: {path}")
 
@@ -36,3 +36,12 @@ async def get_bytes_minetype(data: bytes):
 async def get_data_url_by_bytes(data: bytes, mime_type: str):
     encoded_data = base64.b64encode(data).decode("utf-8")
     return f"data:{mime_type};base64,{encoded_data}"
+
+if __name__ == "__main__":
+    import asyncio
+
+    async def main():
+        data_url = await get_data_url_by_file("plugin/web_static/static/favicon.ico")
+        print(data_url)
+
+    asyncio.run(main())
