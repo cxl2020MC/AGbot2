@@ -36,10 +36,11 @@ async def screenshot(
     try:
         page = await context.new_page()
         await page.goto(url)
-        await page.wait_for_load_state("networkidle")
         await page.add_style_tag(
             content=f"html {{ font-size: {font_size_scale * 100}% !important; }}"
         ) if font_size_scale is not None else None
+        await page.wait_for_load_state("networkidle")
+
         screenshot_bytes = await page.screenshot(full_page=full_page)
         await page.close()
         return screenshot_bytes
