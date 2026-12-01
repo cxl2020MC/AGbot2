@@ -269,9 +269,10 @@ class AIPlugin:
             # user_open_id=event_data.author.union_openid,
             filter_object_ids=self.load_memory_id_list,  # 传入已加载的记忆ID列表，避免重复加载
         )
-        for memory in ai_memory_content:
-            log.debug(f"添加已加载记忆ID: {memory.id}")
-            self.load_memory_id_list.append(memory.id)  # 将记忆ID添加到已加载集合中
+
+        memory_ids = [memory.id for memory in ai_memory_content]
+        log.debug(f"添加已加载记忆ID: {memory_ids}")
+        self.load_memory_id_list.extend(memory_ids)  # 将记忆ID添加到已加载集合中
 
         log.debug(f"命中的记忆内容: {ai_memory_content}")
 
