@@ -39,7 +39,7 @@ class RateLimitType(StrEnum):
 
 class RateLimiterManager:
     def __init__(self):
-        self.token_buckets: TokenBucket = TokenBucket(20)
+        self.token_buckets: TokenBucket = TokenBucket(30)
 
     def add_tokens(self, n: float):
         self.token_buckets.add_tokens(n)
@@ -71,8 +71,8 @@ class RateLimiterManager:
             case RateLimitType.NORMAL:
                 return "你现在状态良好，可以按照规则正常处理消息"
             case RateLimitType.LITTLE_TIRED:
-                return "你感觉稍微有些累，回复的有点多了"
+                return "你感觉自己回复的有点多了，想要稍微休息一下，少说点话"
             case RateLimitType.TIRED:
-                return "你发现自己说话比较多，感觉有点疲惫，想要稍微休息一下，少说点话"
+                return "你发现自己说话比较多，想要稍微休息一下，少说点话"
             case RateLimitType.VERY_TIRED:
                 return "你发现自己说话太多了，感觉很累，想要安静一会儿，除非有人 at 你或者提到你，否则不想回复"

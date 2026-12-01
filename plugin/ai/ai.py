@@ -197,8 +197,8 @@ class AIPlugin:
         )
         log.debug(f"发送消息返回: {return_data}")
         self.flow_control_manager.reduce_tokens(
-            len(tool_args.content) / 8
-        )  # 每发送8个字符，消耗一个token
+            len(tool_args.content) / 10
+        )  # 每发送10个字符，消耗一个token
         return_mesage = f"发送消息成功: 消息id={return_data.id}, 消息索引={return_data.ext_info.ref_idx}"
         return return_mesage
 
