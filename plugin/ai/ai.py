@@ -29,6 +29,7 @@ from . import (
     system_prompt,
     tool_calls_utils,
     web_search,
+    flow_control,
 )
 
 plugin = plugin.Plugin("ai", "一个简单的AI插件", "1.0.0")
@@ -147,6 +148,7 @@ class AIPlugin:
         self.group_openid = group_openid
         self.bot: QQ_Bot = bot
         self.ai_chat_manager: ai_utils.AiChatManager | None = None
+        self.flow_control_manager = flow_control.RateLimiterManager()  # 流控管理器
         # self.subagent_manager: subagent_utils.SubAgent | None = None
         self.group_message_queue: asyncio.Queue[qq_message.Message | AiRawMessages] = (
             asyncio.Queue()
@@ -194,6 +196,9 @@ class AIPlugin:
             ),
         )
         log.debug(f"发送消息返回: {return_data}")
+        self.flow_control_manager.reduce_tokens(
+            len(tool_args.content) / 8
+        )  # 每发送8个字符，消耗一个token
         return_mesage = f"发送消息成功: 消息id={return_data.id}, 消息索引={return_data.ext_info.ref_idx}"
         return return_mesage
 
@@ -289,7 +294,7 @@ class AIPlugin:
         mentions = getattr(event_data, "mentions", None)
 
         if mentions:
-            bot_openid = (await self.bot.qq_api.get_bot_info()).union_openid            
+            bot_openid = (await self.bot.qq_api.get_bot_info()).union_openid
             for mention in mentions:
                 if mention.id == bot_openid:
                     message_type_flag.append("被@")
@@ -316,6 +321,8 @@ class AIPlugin:
             event_data.message_type.name
         }]{message_type_flag}: {event_data.content}
 [{"]\n[".join(message_metadata)}]
+
+你的状态: {self.flow_control_manager.get_status_message()}
 
 ## 命中的记忆内容
 {matched_message}
