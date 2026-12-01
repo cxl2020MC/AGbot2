@@ -330,3 +330,18 @@ class FileUploader:
         return file_update.FileUpdateResult.model_validate(
             await self._update_file(type, open_id, file_update_request)
         )
+
+
+class MarkdownMediaImagesUploader:
+    def __init__(self, qq_api: QQ_Api) -> None:
+        self.qq_api = qq_api
+        self.QQ_BOT = qq_api.QQ_BOT
+
+    async def _update_file(
+        self,
+        type: api_type.ApiType,
+        open_id: str,
+        file_update_request: file_update.FileUpdateRequest,
+    ):
+        data = _from_model_to_json(file_update_request)
+        return await self.QQ_BOT.post_qqbot_api(f"v2/{type}/{open_id}/files", json=data)
