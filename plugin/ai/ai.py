@@ -299,7 +299,9 @@ class AIPlugin:
             for mention in mentions:
                 if mention.id == bot_openid:
                     message_type_flag.append("被@")
-                    self.flow_control_manager.add_tokens(1)  # 每收到一条@消息，再次增加一个token
+                    self.flow_control_manager.add_tokens(
+                        1
+                    )  # 每收到一条@消息，再次增加一个token
 
         matched_message = (
             "\n".join(memory.model_dump_json() for memory in ai_memory_content)

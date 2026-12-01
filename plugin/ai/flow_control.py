@@ -9,10 +9,14 @@ class TokenBucket:
         self._tokens = max_token  # 初始满桶
 
     def add_tokens(self, n: float) -> None:
-        self._tokens = min(self.max_token, self._tokens + n)
+        new_tokens = min(self.max_token, self._tokens + n)
+        log.debug(f"添加 {n} 个 token [{self._tokens} -> {new_tokens}]")
+        self._tokens = new_tokens
 
-    def reduce_tokens(self, n: float) -> None:
-        self._tokens = self._tokens - n
+    def reduce_tokens(self, n: float, min_tokens: float = 0.0) -> None:
+        new_tokens = max(min_tokens, self._tokens - n)
+        log.debug(f"减少 {n} 个 token [{self._tokens} -> {new_tokens}]")
+        self._tokens = new_tokens
 
     def get_now_tokens(self) -> float:
         return self._tokens
@@ -39,15 +43,9 @@ class RateLimiterManager:
 
     def add_tokens(self, n: float):
         self.token_buckets.add_tokens(n)
-        log.debug(
-            f"添加 {n} 个 token, 当前 token 数量: {self.token_buckets.get_now_tokens()}"
-        )
 
     def reduce_tokens(self, n: float) -> None:
         self.token_buckets.reduce_tokens(n)
-        log.debug(
-            f"减少 {n} 个 token, 当前 token 数量: {self.token_buckets.get_now_tokens()}"
-        )
 
     def aquire_tokens(self, n: float) -> bool:
         if self.token_buckets.get_now_tokens() >= n:
@@ -57,6 +55,7 @@ class RateLimiterManager:
 
     def get_rate_limit_status(self) -> RateLimitType:
         tokens = self.token_buckets.get_now_tokens()
+        log.debug(f"当前 token 数量: {tokens}")
         if tokens < 5:
             return RateLimitType.VERY_TIRED
         elif tokens < 10:
