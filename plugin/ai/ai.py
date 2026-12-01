@@ -287,8 +287,9 @@ class AIPlugin:
             message_type_flag.append("主人")
 
         mentions = getattr(event_data, "mentions", None)
-        bot_openid = (await self.bot.qq_api.get_bot_info()).union_openid
+
         if mentions:
+            bot_openid = (await self.bot.qq_api.get_bot_info()).union_openid            
             for mention in mentions:
                 if mention.id == bot_openid:
                     message_type_flag.append("被@")
