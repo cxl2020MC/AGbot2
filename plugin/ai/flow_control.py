@@ -70,7 +70,7 @@ class RateLimiterManager:
         log.debug(f"当前速率限制状态: {status}")
         match status:
             case RateLimitType.NORMAL:
-                return "你现在状态良好，可以正常处理消息"
+                return "你现在状态良好，可以按照规则正常处理消息"
             case RateLimitType.LITTLE_TIRED:
                 return "你感觉稍微有些累，回复的有点多了"
             case RateLimitType.TIRED:
