@@ -262,6 +262,7 @@ class AIPlugin:
         return self.ai_chat_manager
 
     async def generate_message(self, event_data: qq_message.Message):
+        self.flow_control_manager.add_tokens(1)  # 每收到一条消息，增加一个token
         ai_memory_content = await ai_memory.search_memory(
             f"[{event_data.author.username}] [{event_data.author.id}] {event_data.content}",
             group_open_id=self.group_openid,
@@ -298,6 +299,7 @@ class AIPlugin:
             for mention in mentions:
                 if mention.id == bot_openid:
                     message_type_flag.append("被@")
+                    self.flow_control_manager.add_tokens(1)  # 每收到一条@消息，再次增加一个token
 
         matched_message = (
             "\n".join(memory.model_dump_json() for memory in ai_memory_content)
