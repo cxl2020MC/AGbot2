@@ -23,6 +23,7 @@ from qqbot.utils import command_utils, data_url_utils, message_sticker
 from . import (
     ai_memory,
     ai_utils,
+    file_utils,
     flow_control,
     nbnhhsh,
     subagent_utils,
@@ -56,7 +57,8 @@ class DeleteMessageToolParam(BaseModel):
 
 async def get_image_from_url(url, filename):
     log.info(f"从URL获取图片: {url}, filename: {filename}")
-    img = await (await http_client.client.get(url)).aread()
+
+    data_url = await file_utils.fetch_image_data_url(url)
 
     # file = await ai_utils.client.files.create(
     #     file=(filename, img),
@@ -67,9 +69,7 @@ async def get_image_from_url(url, filename):
     #     },
     # )
     # return ai_utils.make_image_content(file_id=file.id)
-    data_url = await data_url_utils.get_data_url_by_bytes(
-        img, await data_url_utils.get_minetype_by_bytes(img)
-    )
+
     return ai_utils.make_image_content(image_url=data_url)
 
 
