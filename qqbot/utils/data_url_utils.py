@@ -8,8 +8,10 @@ lazy import filetype
 if TYPE_CHECKING:
     from os import PathLike
 
+type StrPath = str | PathLike[str]
 
-async def get_data_url_by_file(path: PathLike[str]):
+
+async def get_data_url_by_file(path: StrPath):
     mime_type = await get_minetype_by_filename(path)
     if mime_type is None:
         raise ValueError(f"无法猜测文件的MIME类型: {path}")
@@ -19,7 +21,7 @@ async def get_data_url_by_file(path: PathLike[str]):
         return await get_data_url_by_bytes(data, mime_type)
 
 
-async def get_minetype_by_filename(path: PathLike[str]):
+async def get_minetype_by_filename(path: StrPath):
     mime_type, _ = mimetypes.guess_file_type(path)
     if mime_type is None:
         raise ValueError(f"无法猜测文件的MIME类型: {path}")
@@ -37,12 +39,12 @@ async def get_data_url_by_bytes(data: bytes, mime_type: str):
     encoded_data = base64.b64encode(data).decode("utf-8")
     return f"data:{mime_type};base64,{encoded_data}"
 
+
 if __name__ == "__main__":
     import asyncio
-    import pathlib
 
     async def main():
-        data_url = await get_data_url_by_file(pathlib.Path("main.py"))
+        data_url = await get_data_url_by_file("main.py")
         print(data_url)
 
     asyncio.run(main())
