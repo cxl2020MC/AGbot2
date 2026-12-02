@@ -39,9 +39,10 @@ async def get_data_url_by_bytes(data: bytes, mime_type: str):
 
 if __name__ == "__main__":
     import asyncio
+    import pathlib
 
     async def main():
-        data_url = await get_data_url_by_file("main.py")
+        data_url = await get_data_url_by_file(pathlib.Path("main.py"))
         print(data_url)
 
     asyncio.run(main())
