@@ -257,6 +257,7 @@ class AIPlugin:
                 system_message_content,
                 tool_calls=tools,
                 name=f"AIPlugin-{group_info.group_name}",
+                on_context_completion=self.on_context_completion,
             )
         return self.ai_chat_manager
 
@@ -411,10 +412,18 @@ class AIPlugin:
         queue = self.group_message_queue
         await queue.put(event_data)
 
+    async def clear_loaded_memory(self):
+        self.load_memory_id_list.clear()  # 清空已加载的记忆ID列表
+        log.info(f"清理群聊 {self.group_openid} 的已加载记忆ID列表完成。")
+
     async def clear_messages(self):
         log.info(f"清理群聊 {self.group_openid} 的上下文消息……")
         await (await self.get_ai_chat_manager()).clear_messages()
+        await self.clear_loaded_memory()
         log.info(f"清理群聊 {self.group_openid} 的上下文消息完成。")
+
+    async def on_context_completion(self, summary: str):
+        await self.clear_loaded_memory()
 
 
 @plugin.on_message(

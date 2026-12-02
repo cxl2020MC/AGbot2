@@ -1,4 +1,4 @@
-from collections.abc import Iterable, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import cast
 
@@ -91,6 +91,8 @@ class AiChatManager:
         system_message_content: str,
         tool_calls: list[tool_calls_utils.Tool] | None = None,
         name: str | None = None,
+        *,
+        on_context_completion: Callable[[str], Awaitable[None]] | None = None,
     ):
         self.ai_messages: list[ChatCompletionMessageParam] = []
         self.system_message_content: str = system_message_content
@@ -104,6 +106,8 @@ class AiChatManager:
 
         log.debug(f"已注册工具函数: {self._tool_call_manager.get_tools_list()}")
         self._ai_api_error_count = 0
+        # 上下文总结回调函数
+        self.on_context_completion = on_context_completion
 
     async def add_message(self, message: ChatCompletionMessageParam):
         self.ai_messages.append(message)
@@ -141,7 +145,7 @@ class AiChatManager:
         self.ai_messages.clear()
         log.info("清理AI上下文消息完成。")
 
-    async def use_ai(self, messages: Sequence[ChatCompletionMessageParam]):
+    async def use_ai(self, messages: Iterable[ChatCompletionMessageParam]):
         if self.name:
             message_json_path = data_utils.get_file_path(
                 f"ai_messages/{self.name}.json"
@@ -164,7 +168,7 @@ class AiChatManager:
         log.debug(f"AI响应: {completion}")
         return completion
 
-    async def use_ai_safe(self, messages: Sequence[ChatCompletionMessageParam]):
+    async def use_ai_safe(self, messages: Iterable[ChatCompletionMessageParam]):
         try:
             await self.use_ai(messages)
             self._ai_api_error_count = 0
@@ -242,6 +246,10 @@ class AiChatManager:
                 ]
             )
         ]
+
+        if self.on_context_completion and completion_message:
+            log.info("运行上下文总结回调函数")
+            await self.on_context_completion(completion_message)
 
 
 @dataclass
