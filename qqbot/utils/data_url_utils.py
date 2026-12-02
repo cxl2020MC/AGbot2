@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 
 async def get_data_url_by_file(path: PathLike[str]):
-    mime_type = await get_filename_minetype(path)
+    mime_type = await get_minetype_by_filename(path)
     if mime_type is None:
         raise ValueError(f"无法猜测文件的MIME类型: {path}")
 
@@ -19,14 +19,14 @@ async def get_data_url_by_file(path: PathLike[str]):
         return await get_data_url_by_bytes(data, mime_type)
 
 
-async def get_filename_minetype(path: PathLike[str]):
+async def get_minetype_by_filename(path: PathLike[str]):
     mime_type, _ = mimetypes.guess_file_type(path)
     if mime_type is None:
         raise ValueError(f"无法猜测文件的MIME类型: {path}")
     return mime_type
 
 
-async def get_bytes_minetype(data: bytes):
+async def get_minetype_by_bytes(data: bytes):
     kind = filetype.guess(data)
     if kind is None:
         raise ValueError("无法猜测字节数据的MIME类型")

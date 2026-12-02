@@ -2,7 +2,6 @@ import asyncio
 from collections.abc import Iterable
 from typing import ClassVar
 
-import httpx2
 import yarl
 from openai.types.chat import (
     ChatCompletionContentPartParam,
@@ -24,12 +23,12 @@ from qqbot.utils import command_utils, data_url_utils, message_sticker
 from . import (
     ai_memory,
     ai_utils,
+    flow_control,
     nbnhhsh,
     subagent_utils,
     system_prompt,
     tool_calls_utils,
     web_search,
-    flow_control,
 )
 
 plugin = plugin.Plugin("ai", "一个简单的AI插件", "1.0.0")
@@ -69,7 +68,7 @@ async def get_image_from_url(url, filename):
     # )
     # return ai_utils.make_image_content(file_id=file.id)
     data_url = await data_url_utils.get_data_url_by_bytes(
-        img, await data_url_utils.get_bytes_minetype(img)
+        img, await data_url_utils.get_minetype_by_bytes(img)
     )
     return ai_utils.make_image_content(image_url=data_url)
 
