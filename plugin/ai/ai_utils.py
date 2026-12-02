@@ -1,6 +1,5 @@
-from collections.abc import Awaitable, Callable, Iterable, Sequence
 from dataclasses import dataclass
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import openai
 from openai.types.chat import (
@@ -20,6 +19,11 @@ from qqbot.log import logger as log
 from qqbot.utils import data_utils
 
 from . import tool_calls_utils
+
+if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable, Iterable
+    
+
 
 client = openai.AsyncOpenAI(
     default_headers={
