@@ -1,5 +1,6 @@
 lazy import argparse
 lazy import base64
+lazy import json
 lazy import shlex
 
 lazy import httpx2
@@ -67,10 +68,13 @@ async def meme_command(event_data: qq_message.Message, bot: QQ_Bot):
 
         log.debug(f"生成表情包的文本: {texts}, 图片: {images}, 选项: {command.option}")
 
+        option = command.option or "{}"
+        option = json.loads(option)
+
         img_id = await meme_api.make_meme(
             key=command.key,
             make_meme_request=meme_models.MakeMemeRequest(
-                texts=texts, images=images, options=command.option or {}
+                texts=texts, images=images, options=command.option
             ),
         )
 
