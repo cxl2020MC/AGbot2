@@ -260,19 +260,23 @@ class FileUploader:
             await self._upload_large_file_finish(
                 type,
                 open_id,
-                prepare_result.upload_id,
-                part.index,
-                part_size,
-                md5_part,
+                file_upload_part_finish=file_update.FileUploadPartFinish(
+                    upload_id=prepare_result.upload_id,
+                    part_index=part.index,
+                    block_size=part_size,
+                    md5=md5_part,
+                ),
             )
 
         return await self._merge_large_file(
             type,
             open_id,
-            prepare_result.upload_id,
-            file_name,
-            file_type,
-            srv_send_msg=srv_send_msg,
+            file_update_request=file_update.FileUpdateRequest(
+                file_type=file_type,
+                file_name=file_name,
+                upload_id=prepare_result.upload_id,
+                srv_send_msg=srv_send_msg,
+            ),
         )
 
     async def _upload_prepare_large_file(
@@ -299,14 +303,8 @@ class FileUploader:
         self,
         type: api_type.ApiType,
         open_id: str,
-        upload_id: str,
-        part_index: int,
-        block_size: int,
-        md5: str,
+        file_upload_part_finish: file_update.FileUploadPartFinish,
     ):
-        file_upload_part_finish = file_update.FileUploadPartFinish(
-            upload_id=upload_id, part_index=part_index, block_size=block_size, md5=md5
-        )
         data = _from_model_to_json(file_upload_part_finish)
         return await self.QQ_BOT.post_qqbot_api(
             f"v2/{type}/{open_id}/upload_part_finish", json=data
@@ -316,17 +314,8 @@ class FileUploader:
         self,
         type: api_type.ApiType,
         open_id: str,
-        upload_id: str,
-        file_name: str,
-        file_type: file_update.FileType,
-        srv_send_msg: bool = False,
+        file_update_request: file_update.FileUpdateRequest,
     ):
-        file_update_request = file_update.FileUpdateRequest(
-            file_type=file_type,
-            file_name=file_name,
-            upload_id=upload_id,
-            srv_send_msg=srv_send_msg,
-        )
         return file_update.FileUpdateResult.model_validate(
             await self._update_file(type, open_id, file_update_request)
         )
