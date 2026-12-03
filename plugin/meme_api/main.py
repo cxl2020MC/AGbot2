@@ -1,5 +1,8 @@
 lazy import argparse
+lazy import base64
 lazy import shlex
+
+lazy import httpx2
 
 from qqbot import plugin, qq_api
 from qqbot.log import logger as log
@@ -20,7 +23,7 @@ plugin = plugin.Plugin("meme", "一个生成表情包的插件", "1.0.0")
 
 
 @plugin.on_command(("meme",), "表情包生成", "生成表情包")
-async def screenshot_command(event_data: qq_message.Message, bot: QQ_Bot):
+async def meme_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
     if isinstance(event_data, qq_message.GroupMessage):
         command_list = shlex.split(event_data.content.strip())[1:]
@@ -45,9 +48,11 @@ async def screenshot_command(event_data: qq_message.Message, bot: QQ_Bot):
         )
         image_ids = []
         for image_url in image_urls:
+            image_data = await httpx2.get(image_url).aread()
+            base64_image = base64.b64encode(image_data).decode("utf-8")
             image_ids.append(
                 await meme_api.upload_image(
-                    meme_models.ImageUploadRequest(type="url", url=image_url)
+                    meme_models.ImageUploadRequest(type="data", data=base64_image)
                 )
             )
 
