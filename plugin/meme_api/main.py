@@ -52,7 +52,7 @@ async def screenshot_command(event_data: qq_message.Message, bot: QQ_Bot):
             )
 
         images: list[meme_models.Image] = []
-        if len(image_urls) == len(command.image):
+        if len(image_urls) == len(command.image or []):
             for image in zip(image_ids, command.image):
                 images.append(meme_models.Image(id=image[0], name=image[1]))
         else:
