@@ -34,7 +34,7 @@ async def meme_command(event_data: qq_message.Message, bot: QQ_Bot):
 
         parser.add_argument("-t", "--text", help="表情包文本", action="append")
 
-        parser.add_argument("-o", "--option", help="表情包选项", action="append")
+        parser.add_argument("-o", "--option", help="表情包选项")
 
         parser.add_argument("-i", "--image", help="表情包图片", action="append")
 
