@@ -39,7 +39,7 @@ async def meme_command(event_data: qq_message.Message, bot: QQ_Bot):
 
         command = parser.parse_args(command_list)
 
-        texts = command.text
+        texts = command.text or []
 
         image_urls = (
             [attachment.url for attachment in event_data.attachments]
