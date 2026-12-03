@@ -1,0 +1,81 @@
+lazy import argparse
+lazy import shlex
+
+from qqbot import plugin, qq_api
+from qqbot.log import logger as log
+from qqbot.qq_bot import QQ_Bot
+
+# from qqbot.types.bot_event import MessageEventType
+# from qqbot.types.qq_api import send_message
+from qqbot.types.qq_api import api_type
+from qqbot.types.qq_events import qq_message
+from qqbot.utils import browser_utils
+
+from . import api as meme_api
+from . import models as meme_models
+
+# lazy import os
+
+plugin = plugin.Plugin("meme", "一个生成表情包的插件", "1.0.0")
+
+
+@plugin.on_command(("meme",), "表情包生成", "生成表情包")
+async def screenshot_command(event_data: qq_message.Message, bot: QQ_Bot):
+    print(event_data)
+    if isinstance(event_data, qq_message.GroupMessage):
+        command_list = shlex.split(event_data.content.strip())[1:]
+        parser = argparse.ArgumentParser(prog="meme", description="表情包生成器")
+
+        parser.add_argument("key", help="表情包")
+
+        parser.add_argument("-t", "--text", help="表情包文本", action="append")
+
+        parser.add_argument("-o", "--option", help="表情包选项", action="append")
+
+        parser.add_argument("-i", "--image", help="表情包图片", action="append")
+
+        command = parser.parse_args(command_list)
+
+        texts = command.text
+
+        image_urls = (
+            [attachment.url for attachment in event_data.attachments]
+            if event_data.attachments
+            else []
+        )
+        image_ids = []
+        for image_url in image_urls:
+            image_ids.append(
+                await meme_api.upload_image(
+                    meme_models.ImageUploadRequest(type="url", url=image_url)
+                )
+            )
+
+        images: list[meme_models.Image] = []
+        if len(image_urls) == len(command.image):
+            for image in zip(image_ids, command.image):
+                images.append(meme_models.Image(id=image[0], name=image[1]))
+        else:
+            raise ValueError(
+                f"图片数量不匹配，上传的图片数量为 {len(image_urls)}，命令中指定的图片数量为 {len(command.image)}"
+            )
+
+        log.debug(f"生成表情包的文本: {texts}, 图片: {images}, 选项: {command.option}")
+
+        img_id = await meme_api.make_meme(
+            key=command.key,
+            make_meme_request=meme_models.MakeMemeRequest(
+                texts=texts, images=images, options=command.option
+            ),
+        )
+
+        img_bytes = await meme_api.get_image(img_id)
+
+        await (await bot.qq_api.get_file_uploader()).auto_update_file(
+            type=api_type.ApiType.GROUP,
+            open_id=event_data.group_openid,
+            file_type=qq_api.file_update.FileType.图片,
+            file_name="screenshot.jpg",
+            file_data=img_bytes,
+            srv_send_msg=True,
+        )

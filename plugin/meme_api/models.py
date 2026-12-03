@@ -1,6 +1,6 @@
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, RootModel
 
 
 class ImageUploadRequest(BaseModel):
@@ -27,9 +27,6 @@ class ImageUploadResult(BaseModel):
     image_id: str = Field(..., description="图片 ID")
 
 
-# ==========================================
-# 请求参数模型 (URL Params)
-# ==========================================
 class MemeInfoRequest(BaseModel):
     sort_by: Literal[
         "key", "keywords", "keywords_pinyin", "date_created", "date_modified"
@@ -38,11 +35,6 @@ class MemeInfoRequest(BaseModel):
         description="排序方式：key (按表情名排序)、keywords (按表情关键词排序)、keywords_pinyin (按表情关键词拼音排序)、date_created (按表情创建时间排序)、date_modified (按表情修改时间排序)",
     )
     sort_reverse: bool = Field(default=False, description="是否倒序")
-
-
-# ==========================================
-# 响应数据对象 (JSON Reply Models)
-# ==========================================
 
 
 class ParserFlags(BaseModel):
@@ -115,7 +107,16 @@ class MemeInfo(BaseModel):
     date_modified: str = Field(description="表情修改时间")
 
 
-# 外层接口返回的是一个 MemeInfo 的列表
-# 相当于 JSON 回复: list(MemeInfo)
-class MemeInfosResponse(BaseModel):
-    __root__: list[MemeInfo]
+class MemeInfosResponse(RootModel[list[MemeInfo]]):
+    pass
+
+
+class Image(BaseModel):
+    name: str = Field(description="图片名")
+    id: str = Field(description="图片 ID")
+
+
+class MakeMemeRequest(BaseModel):
+    images: list[Image] = Field([], description="图片列表")
+    texts: list[str] = Field([], description="文本列表")
+    options: dict[str, Any] = Field({}, description="选项字典")

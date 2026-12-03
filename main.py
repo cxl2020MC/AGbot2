@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+from plugin.meme_api import main as meme
 
 from plugin import bing, browser, command, echo, help
 from plugin.ai import ai
@@ -15,6 +16,7 @@ async def main():
     qq.plugin_manager.add_plugin(browser.plugin)
     qq.plugin_manager.add_plugin(help.plugin)
     qq.plugin_manager.add_plugin(bing.plugin)
+    qq.plugin_manager.add_plugin(meme.plugin)
 
     await qq.run()
 
