@@ -11,7 +11,7 @@ API_BASE = yarl.URL(os.getenv("API_BASE", "http://localhost:2233"))
 
 async def upload_image(model: models.ImageUploadRequest):
     response = await http_client.post(
-        url=API_BASE / "meme/upload",
+        url=API_BASE / "image/upload",
         json=model.model_dump(),
     )
     response.raise_for_status()
