@@ -65,7 +65,7 @@ async def screenshot_command(event_data: qq_message.Message, bot: QQ_Bot):
         img_id = await meme_api.make_meme(
             key=command.key,
             make_meme_request=meme_models.MakeMemeRequest(
-                texts=texts, images=images, options=command.option
+                texts=texts, images=images, options=command.option or {}
             ),
         )
 
