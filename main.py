@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 
-from plugin import browser, command, echo, help, bing
+from plugin import bing, browser, command, echo, help
 from plugin.ai import ai
 from qqbot import qq_bot
 
