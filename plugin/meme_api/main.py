@@ -66,9 +66,9 @@ async def meme_command(event_data: qq_message.Message, bot: QQ_Bot):
                 f"图片数量不匹配，上传的图片数量为 {len(image_urls)}，命令中指定的图片数量为 {len(command.image)}"
             )
 
-        log.debug(f"生成表情包的文本: {texts}, 图片: {images}, 选项: {command.option}")
+        log.debug(f"生成表情包的文本: {texts}, 图片: {images}, 选项: {command.options}")
 
-        options = command.option or "{}"
+        options = command.options or "{}"
         options = json.loads(options)
 
         img_id = await meme_api.make_meme(
