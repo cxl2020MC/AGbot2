@@ -34,7 +34,7 @@ async def meme_command(event_data: qq_message.Message, bot: QQ_Bot):
 
         parser.add_argument("-t", "--text", help="表情包文本", action="append")
 
-        parser.add_argument("-o", "--option", help="表情包选项")
+        parser.add_argument("-o", "--options", help="表情包选项")
 
         parser.add_argument("-i", "--image", help="表情包图片", action="append")
 
@@ -68,13 +68,13 @@ async def meme_command(event_data: qq_message.Message, bot: QQ_Bot):
 
         log.debug(f"生成表情包的文本: {texts}, 图片: {images}, 选项: {command.option}")
 
-        option = command.option or "{}"
-        option = json.loads(option)
+        options = command.option or "{}"
+        options = json.loads(options)
 
         img_id = await meme_api.make_meme(
             key=command.key,
             make_meme_request=meme_models.MakeMemeRequest(
-                texts=texts, images=images, options=command.option
+                texts=texts, images=images, options=options
             ),
         )
 
