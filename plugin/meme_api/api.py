@@ -54,7 +54,7 @@ async def make_meme(
     make_meme_request: models.MakeMemeRequest,
 ):
     response = await http_client.post(
-        url=API_BASE / f"memes/{key}/make",
+        url=API_BASE / f"memes/{key}",
         json=make_meme_request.model_dump(),
     )
     response.raise_for_status()
