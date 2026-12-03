@@ -17,12 +17,12 @@ if TYPE_CHECKING:
     import anyio
     from pydantic import BaseModel
 
-    from qqbot.types.qq_api import api_type
+    from qqbot.types.qq_api import api_type, markdown_media_image_upload
 
     from .qq_bot import QQ_Bot
 
 
-def _from_model_to_json(model: BaseModel) -> dict:
+def _from_model_to_json(model: BaseModel):
     return model.model_dump(exclude_none=True)
 
 
@@ -337,11 +337,69 @@ class MarkdownMediaImagesUploader:
         self.qq_api = qq_api
         self.QQ_BOT = qq_api.QQ_BOT
 
-    async def _update_file(
+    async def prepare(
         self,
-        type: api_type.ApiType,
-        open_id: str,
-        file_update_request: file_update.FileUpdateRequest,
+        prepare_request: markdown_media_image_upload.PrepareRequest,
     ):
-        data = _from_model_to_json(file_update_request)
-        return await self.QQ_BOT.post_qqbot_api(f"v2/{type}/{open_id}/files", json=data)
+        data = _from_model_to_json(prepare_request)
+        return markdown_media_image_upload.UploadPrepareResult.model_validate(
+            await self.QQ_BOT.post_qqbot_api("v2/media-images/prepare", json=data)
+        )
+
+    async def put_media_image(self, presigned_url: str, image_bytes: bytes):
+        client = http_client.client
+        return await client.put(presigned_url, content=image_bytes, timeout=30)
+
+    async def complete(
+        self,
+        complete_request: markdown_media_image_upload.UploadCompleteRequest,
+    ):
+        data = _from_model_to_json(complete_request)
+        return markdown_media_image_upload.UploadCompleteResult.model_validate(
+            await self.QQ_BOT.post_qqbot_api("v2/media-images/complete", json=data)
+        )
+
+    async def get_list(
+        self,
+        cursor: str | None = None,
+    ):
+        """查询当前机器人的有效图片列表，按上传时间倒序。首页不传 `cursor`，翻页使用上一页返回的 `next_cursor`，为空表示已到末页。"""
+        params = {"cursor": cursor} if cursor else {}
+        return markdown_media_image_upload.GetImageResult.model_validate(
+            await self.QQ_BOT.get_qqbot_api("v2/media-images/search", params=params)
+        )
+
+    async def delete(self, image_id: str):
+        """删除指定图片"""
+        return await self.QQ_BOT.delete_qqbot_api(f"v2/media-images/{image_id}/delete")
+
+    async def auto_upload_image(
+        self,
+        file_name: str,
+        image_bytes: bytes,
+        content_type: str,
+    ):
+        """自动上传图片，返回图片 ID 和引用链接"""
+        md5 = hashlib.md5(image_bytes).hexdigest()
+        sha1 = hashlib.sha1(image_bytes).hexdigest()
+        file_size = len(image_bytes)
+
+        prepare_request = markdown_media_image_upload.PrepareRequest(
+            file_size=file_size,
+            file_name=file_name,
+            content_type=content_type,
+            md5=md5,
+            sha1=sha1,
+        )
+
+        prepare_result = await self.prepare(prepare_request)
+
+        await self.put_media_image(prepare_result.presigned_url, image_bytes)
+
+        complete_request = markdown_media_image_upload.UploadCompleteRequest(
+            upload_id=prepare_result.upload_id, md5=md5
+        )
+
+        complete_result = await self.complete(complete_request)
+
+        return complete_result

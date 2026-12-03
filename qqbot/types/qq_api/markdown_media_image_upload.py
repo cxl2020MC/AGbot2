@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 
-class MarkdownMediaImageUploadPrepareRequest(BaseModel):
+class PrepareRequest(BaseModel):
     file_size: int = Field(..., description="文件大小，单位字节")
     file_name: str = Field(..., description="文件名")
     content_type: str = Field(..., description="图片的 Content-Type(MIME 类型)")
@@ -9,7 +9,7 @@ class MarkdownMediaImageUploadPrepareRequest(BaseModel):
     sha1: str = Field(..., description="文件的 SHA1 值")
 
 
-class MarkdownMediaImageUploadPrepareResult(BaseModel):
+class UploadPrepareResult(BaseModel):
     upload_id: str = Field(..., description="上传任务 ID，4 小时内有效")
     presigned_url: str = Field(..., description="预签名上传 URL，4 小时内有效")
     expires_in: int = Field(
@@ -17,7 +17,7 @@ class MarkdownMediaImageUploadPrepareResult(BaseModel):
     )
 
 
-class MarkdownMediaImageUploadCompleteRequest(BaseModel):
+class UploadCompleteRequest(BaseModel):
     upload_id: str = Field(..., description="prepare 返回的上传任务 ID")
     md5: str = Field(
         ...,
@@ -25,7 +25,7 @@ class MarkdownMediaImageUploadCompleteRequest(BaseModel):
     )
 
 
-class MarkdownMediaImageUploadCompleteResult(BaseModel):
+class UploadCompleteResult(BaseModel):
     image_id: str = Field(..., description="图片 ID，用于查询与删除")
     url: str = Field(
         ..., description="Markdown 引用链接: `qqbot-media://image/v1/<token>`"
@@ -37,15 +37,13 @@ class MarkdownMediaImageUploadCompleteResult(BaseModel):
     preview_url: str = Field(..., description="临时预览链接（外网 COS 预签名，短时效）")
 
 
-class MarkdownMediaImageSearchResult(BaseModel):
-    images: list[MarkdownMediaImageUploadCompleteResult] = Field(
-        ..., description="查询到的图片列表"
-    )
+class GetImageResult(BaseModel):
+    images: list[_GetImageResultImage] = Field(..., description="查询到的图片列表")
     next_cursor: str | None = Field(None, description="下一页查询游标，为空表示末页")
     total: int = Field(..., description="当前有效图片总数（与数量上限同一口径）")
 
 
-class _MarkdownMediaImageSearchImage(BaseModel):
+class _GetImageResultImage(BaseModel):
     image_id: str = Field(..., description="图片 ID")
     url: str = Field(
         ..., description="Markdown 引用链接: `qqbot-media://image/v1/<token>`"

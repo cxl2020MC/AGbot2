@@ -83,15 +83,13 @@ class QQ_Bot:
 
         return res
 
-    async def post_qqbot_api(
-        self, api_path: str, json: dict[str, Any]
-    ) -> dict[str, Any]:
+    async def post_qqbot_api(self, api_path: str, json: dict[str, Any]):
         return await self._api_request("POST", api_path, json=json)
 
-    async def get_qqbot_api(self, api_path: str) -> dict[str, Any]:
-        return await self._api_request("GET", api_path)
+    async def get_qqbot_api(self, api_path: str, params: dict[str, Any] | None = None):
+        return await self._api_request("GET", api_path, params=params)
 
-    async def delete_qqbot_api(self, api_path: str) -> dict[str, Any]:
+    async def delete_qqbot_api(self, api_path: str):
         return await self._api_request("DELETE", api_path)
 
     # 鉴权与 Gateway
