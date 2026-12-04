@@ -204,7 +204,7 @@ class Plugin:
             try:
                 prams = {}
                 for key, value in command_listener.annotation.items():
-                    if isinstance(value, qq_message.Message):
+                    if value is qq_message.Message:
                         prams[key] = event_data
                     elif value is QQ_Bot:
                         prams[key] = bot_obj
