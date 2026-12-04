@@ -159,4 +159,4 @@ class C2CMessage(MessageBase):
     author: C2CUser
 
 
-type Message = GroupMessage | C2CMessage
+Message = GroupMessage | C2CMessage

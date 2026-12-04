@@ -1,6 +1,7 @@
+import annotationlib
 import collections.abc
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Concatenate
+from typing import TYPE_CHECKING, Any, Concatenate, get_type_hints
 
 from .log import logger as log
 from .types import bot_event
@@ -11,7 +12,7 @@ if TYPE_CHECKING:
     from .types.qq_events import qq_message
 
 type MeaasgePluginEventListenerFunction = collections.abc.Callable[
-    Concatenate[qq_message.Message, QQ_Bot, ...], collections.abc.Awaitable[Any]
+    Concatenate[...], collections.abc.Awaitable[Any]
 ]
 
 type PluginEventListenerFunction = collections.abc.Callable[
@@ -100,10 +101,10 @@ class Plugin:
     def get_all_message_listeners(self):
         return self._MessageEventListeners
 
-    def register_command_event_listener(
-        self, listener: CommandListener
-    ):
-        log.debug(f"插件 {self.name} 注册命令事件监听器: {listener}")
+    def register_command_event_listener(self, listener: CommandListener):
+        log.debug(
+            f"插件 {self.name} 注册命令 {listener.command_name} 事件监听器: {listener}"
+        )
         self._CommandEventListeners.append(listener)
 
     def get_all_command_event_listeners(self):
@@ -136,7 +137,7 @@ class Plugin:
                 bot_event.MessageEventType.GROUP_AT_MESSAGE,
             ]
 
-        def decorator(func):
+        def decorator[T: PluginEventListenerFunction](func: T) -> T:
             for message_type in message_types:
                 event_name = f"message_{name}({message_type})"
                 listener = MessageListener(event_name, message_type, func)
@@ -152,10 +153,14 @@ class Plugin:
         command_description: str | None = None,
     ):
 
-        def decorator(func: MeaasgePluginEventListenerFunction):
+        def decorator[T: MeaasgePluginEventListenerFunction](func: T) -> T:
+            annotation = annotationlib.get_annotations(
+                func, format=annotationlib.Format.FORWARDREF
+            )
             self.register_command_event_listener(
                 CommandListener(
                     function=func,
+                    annotation=annotation,
                     commands=commands,
                     command_name=command_name,
                     command_description=command_description,
@@ -192,7 +197,17 @@ class Plugin:
     ):
         for command_listener in self.get_command_event_listeners(command) or []:
             try:
-                await command_listener.function(event_data, bot_obj)
+                prams = {}
+                for key, value in command_listener.annotation.items():
+                    if isinstance(value, qq_message.Message):
+                        prams[key] = event_data
+                    elif value is QQ_Bot:
+                        prams[key] = bot_obj
+                    else:
+                        log.warning(
+                            f"插件 {self.name} 的命令 {command_listener.command_name} 的参数 {key} 的类型 {value} 不支持自动注入"
+                        )
+                await command_listener.function(**prams)
             except Exception as e:  # noqa: BLE001
                 log.exception(
                     f"插件 {self.name} 的命令 {command_listener.command_name} 执行失败: {e}"
@@ -215,6 +230,7 @@ class MessageListener:
 @dataclass
 class CommandListener:
     function: MeaasgePluginEventListenerFunction
+    annotation: dict[str, Any | annotationlib.ForwardRef]
 
     commands: tuple[str, ...]
     command_name: str | None = None
