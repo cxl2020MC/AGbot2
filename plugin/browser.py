@@ -26,3 +26,4 @@ async def screenshot_command(event_data: qq_message.Message, bot: QQ_Bot):
             file_data=img_bytes,
             srv_send_msg=True,
         )
+
