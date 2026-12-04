@@ -11,8 +11,12 @@ if TYPE_CHECKING:
     from .qq_bot import QQ_Bot
     from .types.qq_events import qq_message
 
-type MeaasgePluginEventListenerFunction = collections.abc.Callable[
+type PluginCommandEventListenerFunction = collections.abc.Callable[
     Concatenate[...], collections.abc.Awaitable[Any]
+]
+
+type MessagePluginEventListenerFunction = collections.abc.Callable[
+    Concatenate[qq_message.Message, QQ_Bot, ...], collections.abc.Awaitable[Any]
 ]
 
 type PluginEventListenerFunction = collections.abc.Callable[
@@ -137,7 +141,7 @@ class Plugin:
                 bot_event.MessageEventType.GROUP_AT_MESSAGE,
             ]
 
-        def decorator[T: PluginEventListenerFunction](func: T) -> T:
+        def decorator[T: MessagePluginEventListenerFunction](func: T) -> T:
             for message_type in message_types:
                 event_name = f"message_{name}({message_type})"
                 listener = MessageListener(event_name, message_type, func)
@@ -153,7 +157,7 @@ class Plugin:
         command_description: str | None = None,
     ):
 
-        def decorator[T: MeaasgePluginEventListenerFunction](func: T) -> T:
+        def decorator[T: PluginCommandEventListenerFunction](func: T) -> T:
             annotation = annotationlib.get_annotations(
                 func, format=annotationlib.Format.FORWARDREF
             )
@@ -224,12 +228,12 @@ class EventListener:
 class MessageListener:
     listener_name: str
     message_type: str
-    listener: PluginEventListenerFunction
+    listener: MessagePluginEventListenerFunction
 
 
 @dataclass
 class CommandListener:
-    function: MeaasgePluginEventListenerFunction
+    function: PluginCommandEventListenerFunction
     annotation: dict[str, Any | annotationlib.ForwardRef]
 
     commands: tuple[str, ...]

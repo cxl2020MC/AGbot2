@@ -430,7 +430,10 @@ class AIPlugin:
     name="AI助手",
     # message_types=[qq_message.GroupMessage]
 )
-async def handle_group_message(event_data: qq_message.GroupMessage, bot: QQ_Bot):
+async def handle_group_message(event_data: qq_message.Message, bot: QQ_Bot):
+    if not isinstance(event_data, qq_message.GroupMessage):
+        log.warning(f"收到非群聊消息，跳过AI处理: {event_data}")
+        return
     group_openid = event_data.group_openid
 
     if group_openid in GROUP_ID_BLACKLIST:
@@ -444,7 +447,6 @@ async def handle_group_message(event_data: qq_message.GroupMessage, bot: QQ_Bot)
     ai_plugin = await AIPlugin.get_group_worker(bot, group_openid)
     # return await ai_plugin.handle_ai(event_data, bot)
     return await ai_plugin.handle_message(event_data)
-
 
 @plugin.on_command(
     ("chat_black_list", "聊天黑名单"), "聊天黑名单", "关于聊天黑名单的各种操作"
