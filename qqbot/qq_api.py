@@ -8,6 +8,7 @@ from .types.qq_api import (
     file_update,
     group_bot_info,
     group_info,
+    markdown_media_image_upload,
     send_message,
     user_info,
 )
@@ -17,12 +18,12 @@ if TYPE_CHECKING:
     import anyio
     from pydantic import BaseModel
 
-    from qqbot.types.qq_api import api_type, markdown_media_image_upload
+    from qqbot.types.qq_api import api_type
 
     from .qq_bot import QQ_Bot
 
 
-def _from_model_to_json(model: BaseModel):
+def _from_model_to_dict(model: BaseModel):
     return model.model_dump(exclude_none=True)
 
 
@@ -54,7 +55,7 @@ class QQ_Api:
     async def send_group_message(
         self, group_openid: str, message: send_message.GroupMessage
     ):
-        data = _from_model_to_json(message)
+        data = _from_model_to_dict(message)
 
         requests = await self.QQ_BOT.post_qqbot_api(
             f"v2/groups/{group_openid}/messages", json=data
@@ -64,7 +65,7 @@ class QQ_Api:
     async def send_private_message(
         self, user_openid: str, message: send_message.PrivateMessage
     ):
-        data = _from_model_to_json(message)
+        data = _from_model_to_dict(message)
 
         requests = await self.QQ_BOT.post_qqbot_api(
             f"v2/users/{user_openid}/messages", json=data
@@ -132,7 +133,7 @@ class FileUploader:
         open_id: str,
         file_update_request: file_update.FileUpdateRequest,
     ):
-        data = _from_model_to_json(file_update_request)
+        data = _from_model_to_dict(file_update_request)
         return await self.QQ_BOT.post_qqbot_api(f"v2/{type}/{open_id}/files", json=data)
 
     async def auto_update_file(
@@ -285,7 +286,7 @@ class FileUploader:
         open_id: str,
         file_update_prepare_request: file_update.FileUpdatePrepareRequest,
     ):
-        data = _from_model_to_json(file_update_prepare_request)
+        data = _from_model_to_dict(file_update_prepare_request)
         result = await self.QQ_BOT.post_qqbot_api(
             f"v2/{type}/{open_id}/upload_prepare", json=data
         )
@@ -305,7 +306,7 @@ class FileUploader:
         open_id: str,
         file_upload_part_finish: file_update.FileUploadPartFinish,
     ):
-        data = _from_model_to_json(file_upload_part_finish)
+        data = _from_model_to_dict(file_upload_part_finish)
         return await self.QQ_BOT.post_qqbot_api(
             f"v2/{type}/{open_id}/upload_part_finish", json=data
         )
@@ -330,7 +331,7 @@ class MarkdownMediaImagesUploader:
         self,
         prepare_request: markdown_media_image_upload.PrepareRequest,
     ):
-        data = _from_model_to_json(prepare_request)
+        data = _from_model_to_dict(prepare_request)
         return markdown_media_image_upload.UploadPrepareResult.model_validate(
             await self.QQ_BOT.post_qqbot_api("v2/media-images/prepare", json=data)
         )
@@ -343,7 +344,7 @@ class MarkdownMediaImagesUploader:
         self,
         complete_request: markdown_media_image_upload.UploadCompleteRequest,
     ):
-        data = _from_model_to_json(complete_request)
+        data = _from_model_to_dict(complete_request)
         return markdown_media_image_upload.UploadCompleteResult.model_validate(
             await self.QQ_BOT.post_qqbot_api("v2/media-images/complete", json=data)
         )
