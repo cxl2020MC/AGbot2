@@ -13,7 +13,6 @@ from qqbot.qq_bot import QQ_Bot
 # from qqbot.types.qq_api import send_message
 from qqbot.types.qq_api import api_type
 from qqbot.types.qq_events import qq_message
-from qqbot.utils import browser_utils
 
 from . import api as meme_api
 from . import models as meme_models
