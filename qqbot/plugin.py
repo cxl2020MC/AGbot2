@@ -4,12 +4,13 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Concatenate, get_type_hints
 
 from .log import logger as log
+from .qq_bot import QQ_Bot
 from .types import bot_event
+from .types.qq_events import qq_message
 from .types.qq_events.qq_event import QQEventType
 
 if TYPE_CHECKING:
-    from .qq_bot import QQ_Bot
-    from .types.qq_events import qq_message
+    pass
 
 type PluginCommandEventListenerFunction = collections.abc.Callable[
     Concatenate[...], collections.abc.Awaitable[Any]
