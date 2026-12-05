@@ -59,16 +59,20 @@ class PluginManager:
         content = event_data.content.strip()
         command_start_with = "/"
         bot_openid = await self.get_bot_openid()
-        if content.startswith(command_start_with):
-            command_text = content.split(maxsplit=1)[0][len(command_start_with) :]
-        elif content.startswith(f"@<{bot_openid}> {command_start_with}"):
-            command_text = content.split(maxsplit=2)[1][len(command_start_with) :]
-        elif content.startswith(f"@<{bot_openid}>{command_start_with}"):
-            command_text = content.split(maxsplit=1)[0][
-                len(f"@<{bot_openid}>{command_start_with}") :
-            ]
-        else:
+        at_prefix = f"@<{bot_openid}>"
+
+        # 1. 统一去掉 @bot 前缀（带不带空格都兼容）
+        if content.startswith(at_prefix):
+            content = content[len(at_prefix) :].lstrip()
+
+        # 2. 判断是否以命令前缀开头，如果不是则直接返回
+        if not content.startswith(command_start_with):
             return
+
+        # 3. 提取命令文本
+        # command_text = content.split(maxsplit=1)[0][len(command_start_with) :]
+        command_text = content.partition(" ")[0][len(command_start_with) :]
+
         for plugin in self.plugins:
             await plugin._command_event_handler(command_text, event_data, self.bot_obj)
 
