@@ -8,7 +8,7 @@ CommandTextAndArg = collections.namedtuple(
 def get_command_and_arg_text(content: str, bot_openid: str):
     content = content.strip()
     command_start_with = "/"
-    at_prefix = f"@<{bot_openid}>"
+    at_prefix = f"<@{bot_openid}>"
 
     # 1. 统一去掉 @bot 前缀（带不带空格都兼容）
     if content.startswith(at_prefix):
