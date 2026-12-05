@@ -69,7 +69,7 @@ async def status_command(event_data: qq_message.Message, bot: QQ_Bot):
         temperature_info = []
         for name, entries in temperatures.items():
             temperature_info.append(f"""
-        {name}: {entries[0].current}℃ (最高温度: {entries[0].high}℃)""")
+        {name}: {entries[0].current}℃ (最大计量温度: {entries[0].high}℃)""")
         return "".join(temperature_info)
 
     message = f"""状态:
@@ -85,6 +85,7 @@ async def status_command(event_data: qq_message.Message, bot: QQ_Bot):
     网络IO: 发送: {format_bytes(network_sent)} / 接收: {format_bytes(network_received)}
     磁盘IO: 读取: {format_bytes(disk_read)} / 写入: {format_bytes(disk_written)}
     温度: {format_temperature_info()}
+    风扇: {psutil.sensors_fans()}
     系统启动时间: {boot_time}
     Python版本: {python_version}
     平台: {platform.system()} {platform.release()} ({platform.version()})
