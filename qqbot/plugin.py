@@ -62,9 +62,7 @@ class PluginManager:
         if content.startswith(command_start_with):
             command_text = content.split(maxsplit=1)[0][len(command_start_with) :]
         elif content.startswith(f"@<{bot_openid}> {command_start_with}"):
-            command_text = content.split(maxsplit=1)[0][
-                len(f"@<{bot_openid}> {command_start_with}") :
-            ]
+            command_text = content.split(maxsplit=2)[1][len(command_start_with) :]
         elif content.startswith(f"@<{bot_openid}>{command_start_with}"):
             command_text = content.split(maxsplit=1)[0][
                 len(f"@<{bot_openid}>{command_start_with}") :
