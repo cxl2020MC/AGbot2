@@ -85,6 +85,20 @@ async def asyncio_get_all_tasks_command(event_data: qq_message.Message, bot: QQ_
         )
 
 
+@plugin.on_command(("get_jit_stats",), "获取 JIT 信息", "获取当前的 JIT 信息")
+async def get_jit_stats_command(event_data: qq_message.Message, bot: QQ_Bot):
+    print(event_data)
+    if isinstance(event_data, qq_message.GroupMessage):
+        message = f"""JIT 统计信息:
+构建启用JIT: {sys._jit.is_available()}
+JIT 编译器启用: {sys._jit.is_enabled()}
+JIT 代码执行: {sys._jit.is_active()}"""
+        await bot.qq_api.send_group_message(
+            event_data.group_openid,
+            send_message.GroupMessage(content=message),
+        )
+
+
 @plugin.on_command(("img_send_test",), "img send test", "图片发送测试命令")
 async def img_send_test_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
