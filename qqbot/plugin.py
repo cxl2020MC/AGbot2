@@ -1,16 +1,13 @@
 import annotationlib
 import collections.abc
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Concatenate, get_type_hints
+from typing import Any, Concatenate
 
 from .log import logger as log
 from .qq_bot import QQ_Bot
 from .types import bot_event
 from .types.qq_events import qq_message
 from .types.qq_events.qq_event import QQEventType
-
-if TYPE_CHECKING:
-    pass
 
 type PluginCommandEventListenerFunction = collections.abc.Callable[
     Concatenate[...], collections.abc.Awaitable[Any]
@@ -29,6 +26,13 @@ class PluginManager:
     def __init__(self, bot_obj: QQ_Bot):
         self.plugins: list[Plugin] = []
         self.bot_obj = bot_obj
+        self.bot_openid: str | None = None
+
+    async def get_bot_openid(self):
+        if self.bot_openid is None:
+            bot_info = await self.bot_obj.qq_api.get_bot_info()
+            self.bot_openid = bot_info.id
+        return self.bot_openid
 
     def add_plugin(self, plugin_class: Plugin):
         log.info(f"添加插件: {plugin_class.name} - {plugin_class.description}")
@@ -52,15 +56,23 @@ class PluginManager:
                 )
 
     async def handle_command_event(self, event_data: qq_message.GroupMessage):
+        content = event_data.content.strip()
         command_start_with = "/"
-        if event_data.content.startswith(command_start_with):
-            command_text = event_data.content.strip().split()[0][
-                len(command_start_with) :
+        bot_openid = await self.get_bot_openid()
+        if content.startswith(command_start_with):
+            command_text = content.split(maxsplit=1)[0][len(command_start_with) :]
+        elif content.startswith(f"@<{bot_openid}> {command_start_with}"):
+            command_text = content.split(maxsplit=1)[0][
+                len(f"@<{bot_openid}> {command_start_with}") :
             ]
-            for plugin in self.plugins:
-                await plugin._command_event_handler(
-                    command_text, event_data, self.bot_obj
-                )
+        elif content.startswith(f"@<{bot_openid}>{command_start_with}"):
+            command_text = content.split(maxsplit=1)[0][
+                len(f"@<{bot_openid}>{command_start_with}") :
+            ]
+        else:
+            return
+        for plugin in self.plugins:
+            await plugin._command_event_handler(command_text, event_data, self.bot_obj)
 
 
 class Plugin:
