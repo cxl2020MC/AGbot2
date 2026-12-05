@@ -1,6 +1,7 @@
 import asyncio
-import contextlib
+import sys
 from typing import Any, ClassVar, Literal
+lazy import contextlib
 
 import yarl
 
@@ -118,6 +119,7 @@ class QQ_Bot:
     async def ws_send_json(self, data: ws_data.WsData) -> None:
         if self._ws is None:
             raise RuntimeError("WebSocket 未连接，无法发送数据")
+        log.debug(f"发送 WebSocket 消息: {data}")
         await self._ws.send_json(data.model_dump())
 
     async def _connect_ws(self) -> None:
@@ -214,7 +216,11 @@ class QQ_Bot:
                     "token": token,
                     "intents": DEFAULT_INTENTS,
                     "shard": [0, 1],
-                    "properties": {},
+                    "properties": {
+                        "$os": sys.platform,
+                        "$browser": "AGbot2",
+                        "$device": "AGbot2",
+                    },
                 },
             )
         await self.ws_send_json(payload)
