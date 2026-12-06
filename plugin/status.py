@@ -1,5 +1,7 @@
 lazy import asyncio
+lazy import json
 lazy import platform
+lazy import subprocess
 lazy import sys
 lazy from datetime import datetime
 
@@ -17,6 +19,7 @@ plugin = plugin.Plugin("status", "一个简单的状态插件", "1.0.0")
 
 @plugin.on_command(("status", "状态"), "状态", "状态命令")
 async def status_command(event_data: qq_message.Message, bot: QQ_Bot):
+    cpu_name = await get_cpu_name()
     async with asyncio.TaskGroup() as tg:
         cpu_usage = tg.create_task(asyncio.to_thread(psutil.cpu_percent, interval=0.5))
         per_core_usage = tg.create_task(
@@ -73,7 +76,7 @@ async def status_command(event_data: qq_message.Message, bot: QQ_Bot):
         return "".join(temperature_info)
 
     message = f"""状态:
-    CPU: 
+    CPU: {cpu_name}
         使用率: {cpu_usage}% {per_core_usage}
         频率: {cpu_freq.current}Mhz ({cpu_freq.min} - {cpu_freq.max})
         逻辑核心数: {logical_cores}
@@ -99,12 +102,85 @@ async def status_command(event_data: qq_message.Message, bot: QQ_Bot):
         )
 
 
-def format_bytes(size):
-    # 2**10 = 1024
-    power = 2**10
-    n = 0
-    power_labels = ["", "K", "M", "G", "T", "P", "E", "Z", "Y"]
-    while size > power:
-        size /= power
-        n += 1
-    return f"{size:.2f}{power_labels[min(len(power_labels), n)]}iB"
+# def format_bytes(size):
+#     # 2**10 = 1024
+#     power = 2**10
+#     n = 0
+#     power_labels = ["", "K", "M", "G", "T", "P", "E", "Z", "Y"]
+#     while size > power:
+#         size /= power
+#         n += 1
+#     return f"{size:.2f}{power_labels[min(len(power_labels), n)]}iB"
+
+
+def format_bytes(size: float):
+    """把字节数格式化成可读字符串。"""
+    for unit in ("B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB"):
+        if abs(size) < 1024:
+            return f"{size:.2f}{unit}"
+        size /= 1024
+    return f"{size:.2f}YiB"
+
+
+async def get_cpu_name():
+    if platform.system() == "Windows":
+        return platform.processor()
+    elif platform.system() == "Linux":
+        cpu_info = (
+            await asyncio.to_thread(
+                subprocess.run,
+                ["lscpu", "-J"],
+                env={"LANG": "C"},
+                capture_output=True,
+                text=True,
+            )
+        ).stdout
+        print(cpu_info)
+        raw_cpu_data = json.loads(cpu_info)
+        cpu_name = ls_cpu_get_cpu_name(raw_cpu_data)
+        print(cpu_name)
+        return cpu_name
+
+
+# def ls_cpu_get_cpu_name(obj):
+#     """
+#     递归遍历任意 JSON 结构，收集 field 命中 "Model name:" 的 data。
+#     """
+#     result = []
+
+#     if isinstance(obj, dict):
+#         field = obj.get("field")
+#         data = obj.get("data")
+
+#         if field == "Model name:":
+#             model = data
+#             count = None
+#             result.append((model, count))
+#         elif field == "Core(s) per socket:":
+#             count = int(data)
+
+#         # 递归所有子节点
+#         for value in obj.values():
+#             result.extend(ls_cpu_get_cpu_name(value))
+
+#     elif isinstance(obj, list):
+#         for item in obj:
+#             result.extend(ls_cpu_get_cpu_name(item))
+
+#     return result
+
+
+def ls_cpu_get_cpu_name(obj) -> list[tuple[str, int | None]]:
+    obj = obj.get("lscpu", [])
+    result = []
+    for item in obj:
+        if item.get("field") == "Model name:":
+            result.append((item.get("data"), None))
+        elif item.get("field") == "Core(s) per socket:":
+            for i in range(len(result)):
+                result[i] = (result[i][0], int(item.get("data")))
+    return result
+
+
+if __name__ == "__main__":
+    asyncio.run(get_cpu_name())
