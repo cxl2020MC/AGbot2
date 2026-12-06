@@ -137,13 +137,13 @@ async def get_cpu_name():
         print(cpu_info)
         raw_cpu_data = json.loads(cpu_info)
         print(raw_cpu_data)
-        cpu_name = ls_cpu_get_cpu_name(raw_cpu_data)
+        cpu_name = ls_cpu_get_cpu_name_str(raw_cpu_data)
         return cpu_name
     else:
         return cpuinfo.get_cpu_info().get("brand_raw", platform.processor())
 
 
-def ls_cpu_get_cpu_name(obj) -> list[tuple[str, int | None]]:
+def ls_cpu_get_cpu_name(obj) -> list[tuple[str, int | None, int | None]]:
     obj = obj.get("lscpu", [])
     result = []
     for item in obj:
@@ -158,6 +158,14 @@ def ls_cpu_get_cpu_name(obj) -> list[tuple[str, int | None]]:
                 if result[i][2] is None:
                     result[i] = (result[i][0], result[i][1], int(item.get("data")))
     return result
+
+
+def ls_cpu_get_cpu_name_str(obj) -> str:
+    result = ls_cpu_get_cpu_name(obj)
+    result_list = []
+    for item in result:
+        result_list.append(f"{item[0]}x{item[2]}")
+    return ", ".join(result_list)
 
 
 if __name__ == "__main__":
