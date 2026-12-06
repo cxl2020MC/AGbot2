@@ -142,43 +142,20 @@ async def get_cpu_name():
         return cpu_name
 
 
-# def ls_cpu_get_cpu_name(obj):
-#     """
-#     递归遍历任意 JSON 结构，收集 field 命中 "Model name:" 的 data。
-#     """
-#     result = []
-
-#     if isinstance(obj, dict):
-#         field = obj.get("field")
-#         data = obj.get("data")
-
-#         if field == "Model name:":
-#             model = data
-#             count = None
-#             result.append((model, count))
-#         elif field == "Core(s) per socket:":
-#             count = int(data)
-
-#         # 递归所有子节点
-#         for value in obj.values():
-#             result.extend(ls_cpu_get_cpu_name(value))
-
-#     elif isinstance(obj, list):
-#         for item in obj:
-#             result.extend(ls_cpu_get_cpu_name(item))
-
-#     return result
-
-
 def ls_cpu_get_cpu_name(obj) -> list[tuple[str, int | None]]:
     obj = obj.get("lscpu", [])
     result = []
     for item in obj:
         if item.get("field") == "Model name:":
-            result.append((item.get("data"), None))
+            result.append((item.get("data"), None, None))
+        elif item.get("field") == "Thread(s) per core:":
+            for i in range(len(result)):
+                if result[i][1] is None:
+                    result[i] = (result[i][0], int(item.get("data")), result[i][2])
         elif item.get("field") == "Core(s) per socket:":
             for i in range(len(result)):
-                result[i] = (result[i][0], int(item.get("data")))
+                if result[i][2] is None:
+                    result[i] = (result[i][0], result[i][1], int(item.get("data")))
     return result
 
 
