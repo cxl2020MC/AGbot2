@@ -3,6 +3,7 @@ lazy import json
 lazy import platform
 lazy import subprocess
 lazy import sys
+lazy import cpuinfo
 lazy from datetime import datetime
 
 # import jinja2
@@ -123,9 +124,7 @@ def format_bytes(size: float):
 
 
 async def get_cpu_name():
-    if platform.system() == "Windows":
-        return platform.processor()
-    elif platform.system() == "Linux":
+    if platform.system() == "Linux":
         cpu_info = (
             await asyncio.to_thread(
                 subprocess.run,
@@ -137,9 +136,11 @@ async def get_cpu_name():
         ).stdout
         print(cpu_info)
         raw_cpu_data = json.loads(cpu_info)
+        print(raw_cpu_data)
         cpu_name = ls_cpu_get_cpu_name(raw_cpu_data)
-        print(cpu_name)
         return cpu_name
+    else:
+        return cpuinfo.get_cpu_info().get("brand_raw", platform.processor())
 
 
 def ls_cpu_get_cpu_name(obj) -> list[tuple[str, int | None]]:
@@ -160,4 +161,4 @@ def ls_cpu_get_cpu_name(obj) -> list[tuple[str, int | None]]:
 
 
 if __name__ == "__main__":
-    asyncio.run(get_cpu_name())
+    print(asyncio.run(get_cpu_name()))
