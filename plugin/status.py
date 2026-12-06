@@ -164,7 +164,7 @@ def ls_cpu_get_cpu_name_str(obj) -> str:
     result = ls_cpu_get_cpu_name(obj)
     result_list = []
     for item in result:
-        result_list.append(f"{item[0]}x{item[2]}")
+        result_list.append(f"{item[0]} x{item[2]}")
     return ", ".join(result_list)
 
 
