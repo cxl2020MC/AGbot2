@@ -3,8 +3,9 @@ lazy import json
 lazy import platform
 lazy import subprocess
 lazy import sys
-lazy import cpuinfo
 lazy from datetime import datetime
+
+lazy import cpuinfo
 
 # import jinja2
 lazy import psutil
@@ -116,11 +117,12 @@ async def status_command(event_data: qq_message.Message, bot: QQ_Bot):
 
 def format_bytes(size: float):
     """把字节数格式化成可读字符串。"""
-    for unit in ("B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB"):
+    units = ("B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB")
+    for unit in units:
         if abs(size) < 1024:
             return f"{size:.2f}{unit}"
         size /= 1024
-    return f"{size:.2f}YiB"
+    return f"{size:.2f}{units[-1]}"
 
 
 async def get_cpu_name():
