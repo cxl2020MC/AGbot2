@@ -99,6 +99,19 @@ JIT 代码执行: {sys._jit.is_active()}"""
         )
 
 
+@plugin.on_command(("get_user",), "获取用户信息", "获取当前的用户信息")
+async def get_user_command(event_data: qq_message.Message, bot: QQ_Bot):
+    print(event_data)
+    if isinstance(event_data, qq_message.GroupMessage):
+        message = f"""用户信息:
+用户名: {event_data.author.member_nickname}
+用户ID: {event_data.author.member_openid}"""
+        await bot.qq_api.send_group_message(
+            event_data.group_openid,
+            send_message.GroupMessage(content=message),
+        )
+
+
 @plugin.on_command(("img_send_test",), "img send test", "图片发送测试命令")
 async def img_send_test_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
