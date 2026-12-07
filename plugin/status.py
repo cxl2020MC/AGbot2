@@ -143,9 +143,9 @@ async def get_cpu_name():
         return cpuinfo.get_cpu_info().get("brand_raw", platform.processor())
 
 
-def ls_cpu_get_cpu_name(obj) -> list[tuple[str, int | None, int | None]]:
+def ls_cpu_get_cpu_name(obj):
     obj = obj.get("lscpu", [])
-    result = []
+    result: list[tuple[str, int | None, int | None]] = []
     for item in obj:
         if item.get("field") == "Model name:":
             result.append((item.get("data"), None, None))
