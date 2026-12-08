@@ -13,15 +13,45 @@
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                padding: 1em;
-                background-color: var(--blur-background-color);
-                border-radius: 0.5em;
             }
 
             h1,
             h2,
             h3 {
                 margin: 0;
+            }
+
+            .content {
+
+                padding: 1em;
+                ol.item {
+                    list-style: none;
+                    padding: 0;
+                    counter-reset: step;
+
+                    li {
+                        counter-increment: step;
+                        margin-bottom: 1em;
+                        display: flex;
+
+                        &::before {
+                            content: counter(step);
+                            display: inline-flex;
+                            width: 1.5em;
+                            height: 1.5em;
+                            border-radius: 999em;
+                            background-color: var(--card-background-color);
+
+
+
+                            align-items: center;
+                            justify-content: center;
+                            margin-right: 0.5em;
+                        }
+                    }
+                }
+
+
             }
         }
     </style>
@@ -35,7 +65,7 @@
     </header>
     <main>
         <div class="daliy-60s">
-            <div class="head">
+            <div class="card head">
                 <div class="left">
                     <h2>每天 60 秒读懂世界</h2>
                     <h3>2026-12-08 丙午年十月三十</h3>
@@ -45,9 +75,11 @@
                 </div>
             </div>
             <div class="content">
-                <div class="item">
-                    
-                </div>
+                <ol class="item">
+                    <li>暴雪、寒潮等 4 预警齐发：江西、湖南、广西等局地降温可达 14 至 16℃；湖北、陕西、河南等地有暴雪</li>
+                    <li>第二条新闻</li>
+                    <li>第三条新闻</li>
+                </ol>
             </div>
 
         </div>
