@@ -29,10 +29,10 @@ dependencies = [
 requires-dist = [
     { name = "anyio", specifier = ">=4.16.0" },
     { name = "filetype", specifier = ">=1.2.0" },
-    { name = "httpx2", extras = ["http2", "ws"], specifier = ">=2.12.0" },
+    { name = "httpx2", extras = ["http2", "ws"], specifier = ">=2.18.0" },
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "loguru", specifier = ">=0.8.0" },
-    { name = "openai", specifier = ">=3.48.0" },
+    { name = "openai", specifier = ">=3.65.0" },
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "playwright", specifier = ">=1.65.2" },
     { name = "psutil", specifier = ">=7.2.2" },
