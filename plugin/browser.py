@@ -27,7 +27,7 @@ async def screenshot_command(event_data: qq_message.Message, bot: QQ_Bot):
             type=api_type.ApiType.GROUP,
             open_id=event_data.group_openid,
             file_type=qq_api.file_update.FileType.图片,
-            file_name="screenshot.jpg",
+            file_name="screenshot.png",
             file_data=img_bytes,
             srv_send_msg=True,
         )
