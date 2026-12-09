@@ -1,4 +1,4 @@
-from qqbot import plugin, qq_api, http_client
+from qqbot import http_client, plugin, qq_api
 from qqbot.qq_bot import QQ_Bot
 from qqbot.types.qq_api import api_type, send_message
 from qqbot.types.qq_events import qq_message
@@ -16,7 +16,7 @@ async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
         # group_openid = event_data.group_openid
         help_content = await template.render_async(
             daily_info=(await get_60s_daily())["data"],
-            ai_news=(await get_ai_news())["data"],            
+            ai_news=(await get_ai_news())["data"],
             history_event=(await get_today_in_history())["data"],
         )
         create_file_path = data_utils.DataDir / "daily_info.html"
