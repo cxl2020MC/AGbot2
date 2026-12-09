@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from typing import Any, Concatenate
 
 from .log import logger as log
-from .qq_bot import QQ_Bot
 from .types import bot_event
 from .types.qq_events import qq_message
 from .types.qq_events.qq_event import QQEventType
+lazy from .qq_bot import QQ_Bot
 
 type PluginCommandEventListenerFunction = collections.abc.Callable[
     Concatenate[...], collections.abc.Awaitable[Any]

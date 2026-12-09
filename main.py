@@ -1,10 +1,11 @@
 from dotenv import load_dotenv
 
 load_dotenv()
-from plugin import bing, browser, command, echo, help, status
-from plugin.ai import ai
-from plugin.meme_api import main as meme
+
 from qqbot import qq_bot
+lazy from plugin import bing, browser, command, echo, help, status
+lazy from plugin.ai import ai
+lazy from plugin.meme_api import main as meme
 
 
 async def main():
