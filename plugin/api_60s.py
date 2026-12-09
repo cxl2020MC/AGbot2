@@ -15,7 +15,7 @@ async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
     if isinstance(event_data, qq_message.GroupMessage):
         # group_openid = event_data.group_openid
         help_content = await template.render_async(
-            daily_info=(await get_60s_daily())["data"],
+            daily_news=(await get_60s_daily())["data"],
             ai_news=(await get_ai_news())["data"],
             history_event=(await get_today_in_history())["data"],
         )
