@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from qqbot import qq_bot
-lazy from plugin import bing, browser, command, echo, help, status
+lazy from plugin import api_60s, bing, browser, command, echo, help, status
 lazy from plugin.ai import ai
 lazy from plugin.meme_api import main as meme
 
@@ -18,6 +18,7 @@ async def main():
     qq.plugin_manager.add_plugin(bing.plugin)
     qq.plugin_manager.add_plugin(meme.plugin)
     qq.plugin_manager.add_plugin(status.plugin)
+    qq.plugin_manager.add_plugin(api_60s.plugin)
 
     await qq.run()
 

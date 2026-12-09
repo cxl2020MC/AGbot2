@@ -6,13 +6,27 @@
     <style>
         main {
             padding: 1em;
+            display: flex;
+            flex-direction: column;
+            gap: 1em;
         }
 
-        .daliy-60s {
+        .header-div .header-right {
+            text-align: right;
+        }
+
+        .daily-info-card {
             .head {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
+
+                .head-badge {
+                    font-size: 0.8em;
+                    background-color: var(--blur-background-color);
+                    padding: 0.2em 0.5em;
+                    border-radius: 999em;
+                }
             }
 
             h1,
@@ -23,7 +37,7 @@
 
             .content {
 
-                padding: 1em;
+                /* padding: 1em; */
                 ol.item {
                     list-style: none;
                     padding: 0;
@@ -41,6 +55,7 @@
                             height: 1.5em;
                             border-radius: 999em;
                             background-color: var(--card-background-color);
+                            background-color: var(--blur-background-color);
 
 
 
@@ -51,9 +66,16 @@
                     }
                 }
 
+                p {
+                    margin: 0;
+                }
+            }
 
+            .tips {
+                text-align: center;
             }
         }
+
     </style>
 </head>
 
@@ -64,7 +86,7 @@
         </div>
     </header>
     <main>
-        <div class="daliy-60s">
+        <div class="card-group daily-info-card daliy-60s">
             <div class="card head">
                 <div class="left">
                     <h2>每天 60 秒读懂世界</h2>
@@ -74,14 +96,77 @@
                     <h1>星期二</h1>
                 </div>
             </div>
-            <div class="content">
+            <div class="card content">
                 <ol class="item">
                     <li>暴雪、寒潮等 4 预警齐发：江西、湖南、广西等局地降温可达 14 至 16℃；湖北、陕西、河南等地有暴雪</li>
-                    <li>第二条新闻</li>
-                    <li>第三条新闻</li>
+                    <li>医保个人账户跨省共济全面支持跨省就医购药使用，覆盖所有省份、所有统筹地区</li>
+                    <li>2026 年访澳旅客累计已突破 4000 万人次，较 2025 年提前 26 天</li>
+                    <li>中国商飞在航展首日获 C919 超 200 架订单，其实际执行航班量超 7.1 万班次</li>
+                    <li>官方通报 “付费参观中国天眼”：全面停止有偿进入基地参观，涉事酒店停业，多人被处理</li>
+                    <li>国内首个 5G 智慧工地在成都投入使用，实现施工全过程数字化管理</li>
+                    <li>暴雪、寒潮等 4 预警齐发：江西、湖南、广西等局地降温可达 14 至 16℃；湖北、陕西、河南等地有暴雪</li>
+                    <li>医保个人账户跨省共济全面支持跨省就医购药使用，覆盖所有省份、所有统筹地区</li>
+                    <li>2026 年访澳旅客累计已突破 4000 万人次，较 2025 年提前 26 天</li>
+                    <li>中国商飞在航展首日获 C919 超 200 架订单，其实际执行航班量超 7.1 万班次</li>
+                    <li>官方通报 “付费参观中国天眼”：全面停止有偿进入基地参观，涉事酒店停业，多人被处理</li>
                 </ol>
             </div>
+            <div class="card tips">
+                <h3>「只有回不去的过往，没有到不了的明天，坚持住，熬过黑暗，黎明就在不远的前方」</h3>
+            </div>
+        </div>
 
+        <div class="card-group daily-info-card ai-event">
+            <div class="card head">
+                <div class="left">
+                    <h2>AI 资讯快报</h2>
+                </div>
+                <div class="right">
+                    <h2>2026-12-07</h2>
+                </div>
+            </div>
+            <div class="content card">
+                <div class="ai-event-item">
+                    <div class="head">
+                        <h3>百度飞桨开源轻量级文档解析模型 PaddleOCR-VL-1.8</h3>
+                        <div class="head-badge">飞桨PaddlePaddle</div>
+                    </div>
+                    <p>百度飞桨推出 ，延续两阶段架构与0.9B紧凑模型。PaddleOCR-VL-1.8 在 OmniDocBench v1.6 取得97.44%高分，多语言基准 MDPBench
+                        突破91.02%为全球首个破90%的模型；生僻字识别精度由47.92%跃升至98.91%，单行文本升至86.43%。</p>
+                </div>
+            </div>
+            <div class="content card">
+                <div class="ai-event-item">
+                    <div class="head">
+                        <h3>OpenAI 与 Anthropic 联合声明，未发布 AI 模型发现密码学底层弱点</h3>
+                        <div class="head-badge">机器之心</div>
+                    </div>
+                    <p>OpenAI 与 Anthropic 发表联合声明，称双方在测试各自尚未发布的 AI
+                        模型时，分别发现了互联网密码技术底层数学原理中存在的弱点，具体成果暂不公开，已秘密通报美国政府。两家公司强调，该发现与 Anthropic 此前公开的四篇格密码学论文无关，也不影响 NIST
+                        的后量子密码标准，已将密码体系迁移计划提前至2027年上半年。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-group daily-info-card history-event">
+            <div class="card head">
+                <div class="left">
+                    <h2>历史上的今天</h2>
+                </div>
+                <div class="right">
+                    <h2>12-8</h2>
+                </div>
+            </div>
+            <div class="content card">
+                <div class="history-item">
+                    <div class="head">
+                        <h3>美国轧棉机的发明者伊莱·惠特尼出生</h3>
+                        <div class="head-badge">1765</div>
+                    </div>
+                    <p>伊莱·惠特尼（英文：Eli
+                        Whitney），美国发明家、机械工程师和企业家，1765年12月8日生于美国马萨诸塞州韦斯特博罗。1780-1782年在父亲开设的商店工作，制造、修理小提琴和各种五金零件。</p>
+                </div>
+            </div>
         </div>
 
     </main>

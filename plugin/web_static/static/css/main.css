@@ -46,7 +46,7 @@ body {
 
 .card {
     background-color: var(--card-background-color);
-    border: var(--card-border);
+    /* border: var(--card-border); */
     border-radius: var(--card-border-radius);
     backdrop-filter: var(--blur-filter);
     padding: 1em;
@@ -54,10 +54,34 @@ body {
     /* box-shadow: 0.3em 0.3em 1em .5em rgba(0 0 0 / 0.1); */
 }
 
+.card-group {
+    /* background-color: var(--card-background-color); */
+    /* border: var(--card-border); */
+    border-radius: var(--card-border-radius);
+    backdrop-filter: var(--blur-filter);
+    /* padding: 1em; */
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+    gap: .2em;
+    /* clip-path: inset(0 round var(--card-border-radius)); */
+    /* margin: 1em; */
+    /* box-shadow: 0.3em 0.3em 1em .5em rgba(0 0 0 / 0.1); */
+}
+
+.card-group > .card {
+    background-color: var(--card-background-color);
+    border-radius: .5em;
+
+}
+
+
 .header-div {
+    display: flex;
+    justify-content: space-between;
     padding: 1em;
 
-    h1 {
+    h1, p {
         margin: 0;
     }
 }

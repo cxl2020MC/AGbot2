@@ -1,0 +1,62 @@
+from qqbot import plugin, qq_api, http_client
+from qqbot.qq_bot import QQ_Bot
+from qqbot.types.qq_api import api_type, send_message
+from qqbot.types.qq_events import qq_message
+from qqbot.utils import browser_utils, data_url_utils, data_utils, jinja_utils
+
+plugin = plugin.Plugin("60s api", "60s api 接入插件", "1.0.0")
+
+template = jinja_utils.env.get_template("daily_info.html.jinja")
+
+
+@plugin.on_command(("60s", "daily_info"), "60s daily info", "获取今日的60s新闻命令")
+async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
+    print(event_data)
+    if isinstance(event_data, qq_message.GroupMessage):
+        # group_openid = event_data.group_openid
+        help_content = await template.render_async(
+            daily_info=(await get_60s_daily())["data"],
+            ai_news=(await get_ai_news())["data"],            
+            history_event=(await get_today_in_history())["data"],
+        )
+        create_file_path = data_utils.DataDir / "daily_info.html"
+        await create_file_path.write_text(help_content, encoding="utf-8")
+
+        bytes_content = help_content.encode("utf-8")
+        data_url = await data_url_utils.get_data_url_by_bytes(
+            bytes_content, "text/html"
+        )
+        img_bytes = await browser_utils.screenshot(
+            data_url,
+            font_size_scale=2,
+            color_scheme=browser_utils.use_time_get_color_scheme(),
+        )
+        await (await bot.qq_api.get_file_uploader()).auto_update_file(
+            type=api_type.ApiType.GROUP,
+            open_id=event_data.group_openid,
+            file_type=qq_api.file_update.FileType.图片,
+            file_name="screenshot.png",
+            file_data=img_bytes,
+            srv_send_msg=True,
+        )
+
+
+API_BASE_URL = "https://60s.viki.moe/v2/"
+
+
+async def get_60s_daily():
+    url = API_BASE_URL + "daily"
+    response = await http_client.get(url)
+    return response.json()
+
+
+async def get_today_in_history():
+    url = API_BASE_URL + "today-in-history"
+    response = await http_client.get(url)
+    return response.json()
+
+
+async def get_ai_news():
+    url = API_BASE_URL + "ai-news"
+    response = await http_client.get(url)
+    return response.json()
