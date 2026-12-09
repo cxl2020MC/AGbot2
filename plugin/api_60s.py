@@ -17,7 +17,7 @@ async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
         help_content = await template.render_async(
             daily_news=(await get_60s_daily())["data"],
             ai_news=(await get_ai_news())["data"],
-            history_event=(await get_today_in_history())["data"],
+            history_events=(await get_today_in_history())["data"],
         )
         create_file_path = data_utils.DataDir / "daily_info.html"
         await create_file_path.write_text(help_content, encoding="utf-8")
