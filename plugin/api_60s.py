@@ -1,4 +1,7 @@
+lazy import asyncio
+
 from qqbot import http_client, plugin, qq_api
+from qqbot.log import logger as log
 from qqbot.qq_bot import QQ_Bot
 from qqbot.types.qq_api import api_type, send_message
 from qqbot.types.qq_events import qq_message
@@ -13,11 +16,17 @@ template = jinja_utils.env.get_template("daily_info.html.jinja")
 async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
     if isinstance(event_data, qq_message.GroupMessage):
-        # group_openid = event_data.group_openid
+        daily_news = await get_60s_daily()
+        await asyncio.sleep(1)
+        ai_news = await get_ai_news()
+        await asyncio.sleep(2)
+        history_events = await get_today_in_history()
+
+        
         help_content = await template.render_async(
-            daily_news=(await get_60s_daily())["data"],
-            ai_news=(await get_ai_news())["data"],
-            history_events=(await get_today_in_history())["data"],
+            daily_news=daily_news["data"],
+            ai_news=ai_news["data"],
+            history_events=history_events["data"],
         )
         create_file_path = data_utils.DataDir / "daily_info.html"
         await create_file_path.write_text(help_content, encoding="utf-8")
@@ -45,18 +54,21 @@ API_BASE_URL = "https://60s.viki.moe/v2/"
 
 
 async def get_60s_daily():
-    url = API_BASE_URL + "daily"
+    url = API_BASE_URL + "60s"
     response = await http_client.get(url)
+    log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
 
 
 async def get_today_in_history():
     url = API_BASE_URL + "today-in-history"
     response = await http_client.get(url)
+    log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
 
 
 async def get_ai_news():
     url = API_BASE_URL + "ai-news"
     response = await http_client.get(url)
+    log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
