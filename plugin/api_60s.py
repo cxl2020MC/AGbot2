@@ -17,9 +17,9 @@ async def help_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
     if isinstance(event_data, qq_message.GroupMessage):
         daily_news = await get_60s_daily()
-        await asyncio.sleep(2)
+        await asyncio.sleep(3)
         ai_news = await get_ai_news()
-        await asyncio.sleep(2)
+        await asyncio.sleep(3)
         history_events = await get_today_in_history()
 
         

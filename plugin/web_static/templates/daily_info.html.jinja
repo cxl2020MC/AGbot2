@@ -136,12 +136,12 @@
             <h2>{{ history_events.date }}</h2>
         </div>
     </div>
-    {% if history_events.items|length == 0 %}
+    {% if history_events["items"]|length == 0 %}
     <div class="content card">
         <p>暂无历史事件</p>
     </div>
     {% endif %}
-    {% for history_event in history_events.data.items %}
+    {% for history_event in history_events["items"] %}
     <div class="content card">
         <div class="history-item">
             <div class="head">
