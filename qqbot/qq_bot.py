@@ -37,7 +37,7 @@ class QQBotReconnect(Exception):
 class QQ_Bot:
     """QQ 官方机器人客户端，负责鉴权、WebSocket 连接与事件分发。"""
 
-    bot_list: ClassVar[list[QQ_Bot]] = []
+    bot_list: ClassVar[set[QQ_Bot]] = set()
 
     def __init__(self):
         self.access_token: str | None = None
@@ -55,7 +55,7 @@ class QQ_Bot:
         self._access_token_update_task: asyncio.Task[None] | None = None
         self._latest_s: int | None = None
 
-        type(self).bot_list.append(self)
+        type(self).bot_list.add(self)
 
     # HTTP API
     async def _api_request(

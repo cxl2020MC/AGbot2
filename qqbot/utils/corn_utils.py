@@ -1,9 +1,13 @@
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 lazy import asyncio
 lazy import datetime
 lazy from collections.abc import Awaitable, Callable
 
 lazy from ..log import logger as log
+
+if TYPE_CHECKING:
+    from typing import ClassVar
 
 
 @dataclass
@@ -24,10 +28,14 @@ class CornTask:
 
 
 class CornManager:
+    corn_manaers: ClassVar[set[CornManager]] = set()
+
     def __init__(self):
         self.tasks: list[CornTask] = []
         self.woker_task: asyncio.Task | None = None
         self._running_tasks: set[asyncio.Task] = set()
+
+        type(self).corn_manaers.add(self)
 
     def add_task(self, task: CornTask):
         self.tasks.append(task)
