@@ -1,7 +1,7 @@
 import asyncio
 import sys
-from typing import Any, ClassVar, Literal
 lazy import contextlib
+lazy from typing import Any, ClassVar, Literal
 
 import yarl
 
@@ -11,6 +11,7 @@ from .log import logger as log
 from .qq_api import QQ_Api
 from .types import ws_data
 from .types.qq_events import qq_event
+from .utils import corn_utils
 
 API_HOST = yarl.URL("https://api.bot.qq.com")
 
@@ -44,6 +45,7 @@ class QQ_Bot:
 
         self.qq_api = QQ_Api(self)
         self.plugin_manager = plugin.PluginManager(self)
+        self.corn_manager = corn_utils.CornManager()
 
         self._gateway: str | None = None
         self._session_id: str | None = None

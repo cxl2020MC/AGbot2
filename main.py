@@ -20,6 +20,7 @@ async def main():
     qq.plugin_manager.add_plugin(status.plugin)
     qq.plugin_manager.add_plugin(api_60s.plugin)
 
+    await qq.corn_manager.run()
     await qq.run()
 
 
