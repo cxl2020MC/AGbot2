@@ -73,15 +73,19 @@ class QQ_Api:
 
     async def send_message(
         self,
+        type: api_type.ApiType,
         open_id: str,
-        message: send_message.GroupMessage | send_message.PrivateMessage,
+        message: send_message.Message,
     ):
-        if isinstance(message, send_message.GroupMessage):
-            return await self.send_group_message(open_id, message)
-        elif isinstance(message, send_message.PrivateMessage):
-            return await self.send_private_message(open_id, message)
+        data = _from_model_to_dict(message)
+
+        requests = await self.QQ_BOT.post_qqbot_api(
+            f"v2/{type}/{open_id}/messages", json=data
+        )
+        if type == api_type.ApiType.GROUP:
+            return send_message.GroupMessageResponse.model_validate(requests)
         else:
-            raise TypeError(f"不支持的消息类型: {type(message)}")
+            return send_message.PrivateMessageResponse.model_validate(requests)
 
     async def _get_group_info(self, group_openid: str):
         data = await self.QQ_BOT.get_qqbot_api(f"v2/groups/{group_openid}/info")

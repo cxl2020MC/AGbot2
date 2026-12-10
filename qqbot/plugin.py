@@ -47,15 +47,14 @@ class PluginManager:
     async def handle_message_event(
         self,
         message_event_types: list[bot_event.MessageEventType],
-        event_data: qq_message.GroupMessage,
+        event_data: qq_message.Message,
     ):
-        for message_event_type in message_event_types:
-            for plugin in self.plugins:
-                await plugin._message_event_handler(
-                    message_event_type, event_data, self.bot_obj
-                )
+        for plugin in self.plugins:
+            await plugin._message_event_handler(
+                message_event_types, event_data, self.bot_obj
+            )
 
-    async def handle_command_event(self, event_data: qq_message.GroupMessage):
+    async def handle_command_event(self, event_data: qq_message.Message):
         content = event_data.content.strip()
         command_start_with = "/"
         bot_openid = await self.get_bot_openid()
@@ -201,18 +200,18 @@ class Plugin:
 
     async def _message_event_handler(
         self,
-        message_event_type: bot_event.MessageEventType,
-        event_data: qq_message.GroupMessage,
+        message_event_types: list[bot_event.MessageEventType],
+        event_data: qq_message.Message,
         bot_obj,
     ):
-        for listener in self.get_message_listeners([message_event_type]):
+        for listener in self.get_message_listeners(message_event_types):
             try:
                 await listener.listener(event_data, bot_obj)
             except Exception:  # noqa: BLE001
                 log.exception("处理消息事件时发生异常")
 
     async def _command_event_handler(
-        self, command: str, event_data: qq_message.GroupMessage, bot_obj
+        self, command: str, event_data: qq_message.Message, bot_obj
     ):
         for command_listener in self.get_command_event_listeners(command) or []:
             try:
