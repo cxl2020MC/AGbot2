@@ -1,8 +1,11 @@
 [project]
 name = "ag-bot2"
 version = "0.2.0"
-description = "Add your description here"
+description = "基于 QQ 官方 API 的 QQ 机器人框架，支持多种插件和功能扩展。"
 readme = "README.md"
+authors = [
+    { name = "cxl2020MC", email = "andamu2019@163.com" }
+]
 requires-python = ">=3.15"
 dependencies = [
     "anyio>=4.16.0",
