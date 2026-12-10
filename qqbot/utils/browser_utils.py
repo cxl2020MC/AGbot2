@@ -1,6 +1,6 @@
 import os
 lazy from datetime import datetime
-from typing import Literal
+lazy from typing import Literal
 
 lazy from playwright.async_api import Browser, async_playwright
 
