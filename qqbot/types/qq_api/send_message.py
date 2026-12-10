@@ -3,14 +3,14 @@ lazy import datetime
 
 from pydantic import BaseModel, Field
 
+type Message = GroupMessage | PrivateMessage
 
-class MessageType(IntEnum):
+
+class GroupMessageType(IntEnum):
     TXT = 0
     """文本消息"""
     MARKDOWN = 2
     """Markdown 消息"""
-    INPUT_NOTIFY = 6
-    """输入通知（仅私聊可用）"""
     MEDIA = 7
     """媒体消息"""
     CARD = 8
@@ -24,7 +24,7 @@ class MessageExtInfo(BaseModel):
 
 
 class BaseMessage(BaseModel):
-    msg_type: MessageType = MessageType.TXT
+    # msg_type: GroupMessageType = GroupMessageType.TXT
     content: str | None = None
     markdown: MessageMarkdown | None = None
     keyboard: Keyboard | None = None
@@ -36,7 +36,7 @@ class BaseMessage(BaseModel):
 
 
 class GroupMessage(BaseMessage):
-    pass
+    msg_type: GroupMessageType = GroupMessageType.TXT
 
 
 class GroupMessageResponse(BaseModel):
@@ -45,12 +45,26 @@ class GroupMessageResponse(BaseModel):
     ext_info: MessageExtInfo = Field(..., description="扩展信息")
 
 
+class PrivateMessageType(IntEnum):
+    TXT = 0
+    """文本消息"""
+    MARKDOWN = 2
+    """Markdown 消息"""
+    INPUT_NOTIFY = 6
+    """输入通知（仅私聊可用）"""
+    MEDIA = 7
+    """媒体消息"""
+    CARD = 8
+    """卡片消息"""
+
+
 class InputNotify(BaseModel):
     input_type: int = 1
     input_second: int = Field(..., description="状态持续时间，最长60s")
 
 
-class PrivateMessage(BaseModel):
+class PrivateMessage(BaseMessage):
+    msg_type: PrivateMessageType = PrivateMessageType.TXT
     is_wakeup: bool | None = None
     input_notify: InputNotify | None = None
 
