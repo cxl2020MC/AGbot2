@@ -142,10 +142,10 @@ class AIPlugin:
     ):
         bot = self.bot
         ref_msg_idx = tool_args.ref_msg_idx
-        msg_type = send_message.GroupMessageType.TXT
+        msg_type = send_message.MessageType.TXT
         for mark in ["#", "`", "![", "<qqbot-at-"]:
             if mark in tool_args.content:
-                msg_type = send_message.GroupMessageType.MARKDOWN
+                msg_type = send_message.MessageType.MARKDOWN
                 break
 
         return_data = await bot.qq_api.send_group_message(
@@ -153,10 +153,10 @@ class AIPlugin:
             send_message.GroupMessage(
                 msg_type=msg_type,
                 markdown=send_message.MessageMarkdown(content=tool_args.content)
-                if msg_type == send_message.GroupMessageType.MARKDOWN
+                if msg_type == send_message.MessageType.MARKDOWN
                 else None,
                 content=tool_args.content
-                if msg_type == send_message.GroupMessageType.TXT
+                if msg_type == send_message.MessageType.TXT
                 else None,
                 message_reference=send_message.MessageReference(message_id=ref_msg_idx)
                 if ref_msg_idx

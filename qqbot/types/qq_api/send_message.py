@@ -4,11 +4,17 @@ lazy import datetime
 from pydantic import BaseModel, Field
 
 
-class GroupMessageType(IntEnum):
+class MessageType(IntEnum):
     TXT = 0
+    """文本消息"""
     MARKDOWN = 2
+    """Markdown 消息"""
+    INPUT_NOTIFY = 6
+    """输入通知（仅私聊可用）"""
     MEDIA = 7
+    """媒体消息"""
     CARD = 8
+    """卡片消息"""
 
 
 class MessageExtInfo(BaseModel):
@@ -17,8 +23,8 @@ class MessageExtInfo(BaseModel):
     )
 
 
-class GroupMessage(BaseModel):
-    msg_type: GroupMessageType = GroupMessageType.TXT
+class BaseMessage(BaseModel):
+    msg_type: MessageType = MessageType.TXT
     content: str | None = None
     markdown: MessageMarkdown | None = None
     keyboard: Keyboard | None = None
@@ -27,6 +33,10 @@ class GroupMessage(BaseModel):
     msg_seq: int | None = None
     media: MediaInfo | None = None
     message_reference: MessageReference | None = None
+
+
+class GroupMessage(BaseMessage):
+    pass
 
 
 class GroupMessageResponse(BaseModel):
@@ -35,29 +45,12 @@ class GroupMessageResponse(BaseModel):
     ext_info: MessageExtInfo = Field(..., description="扩展信息")
 
 
-class PrivateMessageType(IntEnum):
-    TXT = 0
-    MARKDOWN = 2
-    INPUT_NOTIFY = 6
-    MEDIA = 7
-    CARD = 8
-
-
 class InputNotify(BaseModel):
     input_type: int = 1
     input_second: int = Field(..., description="状态持续时间，最长60s")
 
 
 class PrivateMessage(BaseModel):
-    msg_type: PrivateMessageType = PrivateMessageType.TXT
-    content: str | None = None
-    markdown: MessageMarkdown | None = None
-    keyboard: Keyboard | None = None
-    msg_id: str | None = None
-    event_id: str | None = None
-    msg_seq: int | None = None
-    media: MediaInfo | None = None
-    message_reference: MessageReference | None = None
     is_wakeup: bool | None = None
     input_notify: InputNotify | None = None
 
@@ -87,22 +80,32 @@ class MessageReference(BaseModel):
 
 
 class PermissionType(IntEnum):
-    SPECIFIED_USER = 0  # 指定用户
-    ADMIN = 1  # 管理员
-    EVERYONE = 2  # 所有人
+    SPECIFIED_USER = 0
+    """指定用户"""
+    ADMIN = 1
+    """管理员"""
+    EVERYONE = 2
+    """所有人"""
 
 
 class ActionType(IntEnum):
-    JUMP = 0  # 跳转按钮: http 或 小程序
-    CALLBACK = 1  # 回调按钮: 回调后台接口,data 传给后台
-    COMMAND = 2  # 指令按钮: 自动在输入框插入 @bot data
+    JUMP = 0
+    """跳转按钮: http 或 小程序"""
+    CALLBACK = 1
+    """回调按钮: 回调后台接口,data 传给后台"""
+    COMMAND = 2
+    """指令按钮: 自动在输入框插入 @bot data"""
 
 
 class RenderStyle(IntEnum):
-    GREY_BORDER = 0  # 灰色线框
-    BLUE_BORDER = 1  # 蓝色线框
-    WHITE_BG_RED_TEXT = 3  # 白色背景+红色字体 (注: 原文档没有2)
-    BLUE_BG_WHITE_TEXT = 4  # 蓝色背景+白色字体
+    GREY_BORDER = 0
+    """灰色线框"""
+    BLUE_BORDER = 1
+    """蓝色线框"""
+    WHITE_BG_RED_TEXT = 3
+    """白色背景+红色字体 (注: 原文档没有2)"""
+    BLUE_BG_WHITE_TEXT = 4
+    """蓝色背景+白色字体"""
 
 
 # ==========================================
