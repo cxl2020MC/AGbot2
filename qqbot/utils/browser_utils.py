@@ -1,10 +1,18 @@
-import os
+lazy import os
+lazy from collections.abc import Awaitable, Callable
 lazy from datetime import datetime
 lazy from typing import Literal
 
-lazy from playwright.async_api import Browser, async_playwright
+lazy from playwright.async_api import (
+    Browser,
+    BrowserContext,
+    async_playwright,
+)
+
+from ..log import logger as log
 
 browser: Browser | None = None
+# plawright: PlaywrightContextManager | None = None
 
 
 def use_time_get_color_scheme():
@@ -24,9 +32,31 @@ async def get_browser() -> Browser:
     return browser
 
 
-async def close_browser():
-    if browser:
-        await browser.close()
+class AsyncBrowserContextManager[**P]:
+    def __init__(
+        self,
+        browser_context_func: Callable[P, Awaitable[BrowserContext]],
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ):
+        self.args = args
+        self.kwargs = kwargs
+        self.func = browser_context_func
+        self.context: BrowserContext | None = None
+
+    async def __aenter__(self):
+        # 进入时执行，返回值会赋给 as 后的变量
+        log.debug("创建浏览器上下文")
+        self.context = await self.func(*self.args, **self.kwargs)
+        return self.context
+
+    async def __aexit__(self, exc_type, exc, tb):
+        # 退出时执行（无论是否异常都会调用）
+        if self.context:
+            log.debug("关闭浏览器上下文")
+            await self.context.close()
+        # 返回 True 表示吞掉异常，False/None 表示继续抛出
+        return False
 
 
 async def screenshot(
@@ -38,12 +68,12 @@ async def screenshot(
     color_scheme: Literal["light", "dark"] | None = None,
 ) -> bytes:
     browser = await get_browser()
-    context = await browser.new_context(
+    async with AsyncBrowserContextManager(
+        browser.new_context,
         viewport={"width": 1920, "height": 1080},
         device_scale_factor=device_scale_factor,
         color_scheme=color_scheme,
-    )
-    try:
+    ) as context:
         page = await context.new_page()
         await page.goto(url)
         await page.add_style_tag(
@@ -54,5 +84,3 @@ async def screenshot(
         screenshot_bytes = await page.screenshot(full_page=full_page)
         await page.close()
         return screenshot_bytes
-    finally:
-        await context.close()
