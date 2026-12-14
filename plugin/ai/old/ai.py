@@ -245,7 +245,7 @@ class AIPlugin:
         mentions = getattr(event_data, "mentions", None)
         if mentions:
             for mention in mentions:
-                if mention.id == (await self.bot.qq_api.get_bot_info()).union_openid:
+                if mention.id == (await self.bot.qq_api.get_bot_info()).id:
                     message_type_flag.append("被@")
 
         message_sticker_result = message_sticker.extract_faceType_tags(

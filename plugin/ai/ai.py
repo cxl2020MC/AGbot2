@@ -222,7 +222,7 @@ class AIPlugin:
             group_info = await self.bot.qq_api.get_group_info(self.group_openid)
             system_message_content = SystemPrompt.format(
                 BOT_NICKNAME=bot_info.username,
-                BOT_ID=bot_info.union_openid,
+                BOT_ID=bot_info.id,
                 GROUP_NAME=group_info.group_name,
                 GROUP_OPENID=self.group_openid,
             )
@@ -296,7 +296,7 @@ class AIPlugin:
         mentions = getattr(event_data, "mentions", None)
 
         if mentions:
-            bot_openid = (await self.bot.qq_api.get_bot_info()).union_openid
+            bot_openid = (await self.bot.qq_api.get_bot_info()).id
             for mention in mentions:
                 if mention.id == bot_openid:
                     message_type_flag.append("被@")
