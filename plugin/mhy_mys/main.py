@@ -60,15 +60,35 @@ async def _get_mys_cookie(userid: str, group_openid: str, bot: QQ_Bot):
         cookie_file_path = data_utils.get_file_path(f"/mys_cookies/{userid}.json")
         await data_utils.write_json_file(cookie_file_path, cookies)
         log.info(f"已保存Cookie到 {cookie_file_path}")
+        await bot.qq_api.send_group_message(
+            group_openid,
+            send_message.GroupMessage(
+                msg_type=send_message.GroupMessageType.MARKDOWN,
+                markdown=send_message.MessageMarkdown(
+                    content=f'<qqbot-at-user id="{userid}" /> 你的米游社 Cookie 已获取并保存成功。',
+                ),
+            ),
+        )
         return cookies
+
+    raise ValueError("获取米游社Cookie失败")
 
 
 async def get_mys_cookie(userid: str, group_openid: str, bot: QQ_Bot):
     try:
         cookies = await _get_mys_cookie(userid, group_openid, bot)
         log.info(f"获取到Cookie: {cookies}")
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
         log.exception("获取米游社Cookie失败")
+        await bot.qq_api.send_group_message(
+            group_openid,
+            send_message.GroupMessage(
+                msg_type=send_message.GroupMessageType.MARKDOWN,
+                markdown=send_message.MessageMarkdown(
+                    content=f'<qqbot-at-user id="{userid}" /> 获取米游社 Cookie失败: {e}，请重试。',
+                ),
+            ),
+        )
     finally:
         log.info(f"登录米游社任务完成，用户ID: {userid}, 群OpenID: {group_openid}。")
         login_tasks.discard(asyncio.current_task())
