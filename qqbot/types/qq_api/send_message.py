@@ -77,6 +77,11 @@ class PrivateMessageResponse(BaseModel):
 
 class MessageMarkdown(BaseModel):
     content: str
+    """
+    要发送的 Markdown 文本内容
+    
+    可以使用 `<qqbot-at-user id="群成员ID" />` 来@用户
+    """
     force_verify_image_resource: bool = False
 
 
