@@ -4,6 +4,7 @@ lazy import hashlib
 
 from . import http_client
 from .log import logger as log
+from .types.qq_api import api_type
 from .utils import limited_size_dict
 lazy from .types.qq_api import (
     file_update,
@@ -19,7 +20,6 @@ if TYPE_CHECKING:
     from pydantic import BaseModel
 
     from .qq_bot import QQ_Bot
-    from .types.qq_api import api_type
 
 
 def _from_model_to_dict(model: BaseModel):
