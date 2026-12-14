@@ -7,7 +7,7 @@ type Path = anyio.Path
 DataDir = anyio.Path("data/")
 
 
-def get_file_path(file_name):
+def get_file_path(file_name: str):
     return DataDir / file_name
 
 
