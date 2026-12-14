@@ -39,13 +39,13 @@ async def write_json_file(file_path: Path, data: dict | list):
 
 
 async def read_jsonl_file(file_path: Path):
-
     async with await anyio.open_file(file_path, "r", encoding="utf-8") as f:
         i = 0
         async for line in f:
-            line = line.strip()
-            if line:
-                yield (i, json.loads(line))
+            # 跳过空行
+            if not line or line.isspace():
+                continue
+            yield (i, json.loads(line))
             i += 1
 
 

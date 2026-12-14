@@ -13,6 +13,10 @@ type PluginCommandEventListenerFunction = collections.abc.Callable[
     Concatenate[...], collections.abc.Awaitable[Any]
 ]
 
+type PluginLoadEventListenerFunction = collections.abc.Callable[
+    Concatenate[QQ_Bot, ...], collections.abc.Awaitable[Any]
+]
+
 type MessagePluginEventListenerFunction = collections.abc.Callable[
     Concatenate[qq_message.Message, QQ_Bot, ...], collections.abc.Awaitable[Any]
 ]
@@ -34,11 +38,14 @@ class PluginManager:
             self.bot_openid = bot_info.id
         return self.bot_openid
 
-    def add_plugin(self, plugin_class: Plugin):
+    async def add_plugin(self, plugin_class: Plugin):
         log.info(f"添加插件: {plugin_class.name} - {plugin_class.description}")
-        # plugin = plugin_class(bot)
+        log.debug(f"运行插件 {plugin_class.name} 的加载事件处理器")
+        await plugin_class._plugin_load_event_handler(self.bot_obj)
+        log.debug(f"插件 {plugin_class.name} 的加载事件处理器运行完成")
         self.plugins.append(plugin_class)
-        # return plugin
+        log.info(f"插件 {plugin_class.name} 添加完成")
+        return plugin_class
 
     async def handle_event(self, event_type: QQEventType, event_data: dict):
         for plugin in self.plugins:
@@ -87,6 +94,7 @@ class Plugin:
             bot_event.MessageEventType, list[MessageListener]
         ] = {}
         self._CommandEventListeners: list[CommandListener] = []
+        self._PluginLoadEventListeners: list[PluginLoadEventListener] = []
 
     def register_event_listener(self, event_type: QQEventType, listener: EventListener):
         if event_type not in self._EventListeners:
@@ -106,6 +114,9 @@ class Plugin:
             listeners.extend(self._MessageEventListeners.get(event_type, []))
         return listeners
 
+    def get_all_message_listeners(self):
+        return self._MessageEventListeners
+
     def register_message_event_listener(
         self, message_event_type: bot_event.MessageEventType, listener: MessageListener
     ):
@@ -115,15 +126,6 @@ class Plugin:
             f"插件 {self.name} 注册消息事件监听器: {message_event_type}[{listener}]"
         )
         self._MessageEventListeners[message_event_type].append(listener)
-
-    def get_all_message_listeners(self):
-        return self._MessageEventListeners
-
-    def register_command_event_listener(self, listener: CommandListener):
-        log.debug(
-            f"插件 {self.name} 注册命令 {listener.command_name} 事件监听器: {listener}"
-        )
-        self._CommandEventListeners.append(listener)
 
     def get_all_command_event_listeners(self):
         return self._CommandEventListeners
@@ -170,20 +172,39 @@ class Plugin:
         command_name: str | None = None,
         command_description: str | None = None,
     ):
-
         def decorator[T: PluginCommandEventListenerFunction](func: T) -> T:
             annotation = annotationlib.get_annotations(
                 func, format=annotationlib.Format.FORWARDREF
             )
-            self.register_command_event_listener(
-                CommandListener(
-                    function=func,
-                    annotation=annotation,
-                    commands=commands,
-                    command_name=command_name,
-                    command_description=command_description,
-                ),
+            listener = CommandListener(
+                function=func,
+                annotation=annotation,
+                commands=commands,
+                command_name=command_name,
+                command_description=command_description,
             )
+
+            log.debug(
+                f"插件 {self.name} 注册命令 {command_name} 事件监听器: {listener}"
+            )
+            self._CommandEventListeners.append(listener)
+            return func
+
+        return decorator
+
+    def on_plugin_load(
+        self,
+        name: str | None = None,
+        description: str | None = None,
+    ):
+        def decorator[T: PluginLoadEventListenerFunction](func: T) -> T:
+            listener = PluginLoadEventListener(
+                name=name,
+                description=description,
+                listener=func,
+            )
+            log.debug(f"插件 {self.name} 注册插件加载事件监听器: {listener}")
+            self._PluginLoadEventListeners.append(listener)
             return func
 
         return decorator
@@ -231,11 +252,27 @@ class Plugin:
                     f"插件 {self.name} 的命令 {command_listener.command_name} 执行失败: {e}"
                 )
 
+    async def _plugin_load_event_handler(self, bot_obj):
+        for listener in self._PluginLoadEventListeners:
+            try:
+                await listener.listener(bot_obj)
+            except Exception:  # noqa: BLE001
+                log.exception(
+                    f"处理插件 {self.name} 的加载事件 {listener.name} 时发生异常"
+                )
+
 
 @dataclass
 class EventListener:
     event_name: str
     listener: PluginEventListenerFunction
+
+
+@dataclass
+class PluginLoadEventListener:
+    name: str | None
+    description: str | None
+    listener: PluginLoadEventListenerFunction
 
 
 @dataclass
