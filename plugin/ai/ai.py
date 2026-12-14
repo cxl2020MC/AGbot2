@@ -1,6 +1,6 @@
 import asyncio
 from collections.abc import Iterable
-from typing import ClassVar
+lazy from typing import ClassVar, Self
 
 import yarl
 from openai.types.chat import (
@@ -141,7 +141,7 @@ TOOLS = [
 
 
 class AIPlugin:
-    workers: ClassVar[dict[str, AIPlugin]] = {}
+    workers: ClassVar[dict[str, Self]] = {}
 
     def __init__(self, group_openid: str, bot: QQ_Bot):
         self.group_openid = group_openid
@@ -447,6 +447,7 @@ async def handle_group_message(event_data: qq_message.Message, bot: QQ_Bot):
     ai_plugin = await AIPlugin.get_group_worker(bot, group_openid)
     # return await ai_plugin.handle_ai(event_data, bot)
     return await ai_plugin.handle_message(event_data)
+
 
 @plugin.on_command(
     ("chat_black_list", "聊天黑名单"), "聊天黑名单", "关于聊天黑名单的各种操作"

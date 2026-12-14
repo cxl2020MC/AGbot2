@@ -7,7 +7,7 @@ lazy from collections.abc import Awaitable, Callable
 lazy from ..log import logger as log
 
 if TYPE_CHECKING:
-    from typing import ClassVar
+    from typing import ClassVar, Self
 
 
 @dataclass
@@ -28,7 +28,7 @@ class CornTask:
 
 
 class CornManager:
-    corn_manaers: ClassVar[set[CornManager]] = set()
+    corn_manaers: ClassVar[set[Self]] = set()
 
     def __init__(self):
         self.tasks: list[CornTask] = []

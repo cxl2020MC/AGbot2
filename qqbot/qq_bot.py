@@ -1,7 +1,7 @@
 import asyncio
 import sys
 lazy import contextlib
-lazy from typing import Any, ClassVar, Literal
+lazy from typing import Any, ClassVar, Literal, Self
 
 import yarl
 
@@ -37,7 +37,7 @@ class QQBotReconnect(Exception):
 class QQ_Bot:
     """QQ 官方机器人客户端，负责鉴权、WebSocket 连接与事件分发。"""
 
-    bot_list: ClassVar[set[QQ_Bot]] = set()
+    bot_list: ClassVar[set[Self]] = set()
 
     def __init__(self):
         self.access_token: str | None = None
@@ -315,7 +315,7 @@ if __name__ == "__main__":
 
     async def main() -> None:
         qq = QQ_Bot()
-        qq.plugin_manager.add_plugin(echo.plugin)
+        await qq.plugin_manager.add_plugin(echo.plugin)
         await qq.run()
 
     asyncio.run(main())
