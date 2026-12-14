@@ -59,7 +59,7 @@ async def _get_mys_cookie(userid: str, group_openid: str, bot: QQ_Bot):
     cookies = await anext(cookies_generator)
     if isinstance(cookies, dict) and cookies:
         log.debug(f"获取到Cookie: {cookies}")
-        cookie_file_path = data_utils.get_file_path(f"/mys_cookies/{userid}.json")
+        cookie_file_path = data_utils.get_file_path(f"mys_cookies/{userid}.json")
         await data_utils.write_json_file(cookie_file_path, cookies)
         log.info(f"已保存Cookie到 {cookie_file_path}")
         await bot.qq_api.send_group_message(
