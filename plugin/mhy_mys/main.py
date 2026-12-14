@@ -30,7 +30,8 @@ async def browser_get_mys_cookie():
         yield qr_code
 
         log.info("等待页面刷新")
-        await page.wait_for_load_state("load", timeout=2 * 60 * 1000)
+        # await page.wait_for_load_state("load", timeout=2 * 60 * 1000)
+        await page.wait_for_selector(".header__notifycontainer", timeout=2 * 60 * 1000)
         log.info("获取Cookie")
         raw_cookies = await context.cookies(MIYOUSHE_URL)
         log.debug(raw_cookies)
@@ -52,6 +53,7 @@ async def _get_mys_cookie(userid: str, group_openid: str, bot: QQ_Bot):
             file_type=qq_api.file_update.FileType.图片,
             file_name="mys_qr_code.png",
             file_data=qr_code,
+            srv_send_msg=True,
         )
 
     cookies = await anext(cookies_generator)
