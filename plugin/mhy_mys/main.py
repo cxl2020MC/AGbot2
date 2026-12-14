@@ -26,7 +26,7 @@ async def browser_get_mys_cookie():
         login_frame = page.frame_locator("#mihoyo-login-platform-iframe")
         await login_frame.locator(".qr-login-btn").click()
         log.info("请扫码登录")
-        qr_code = await page.locator(".qr-login-page").screenshot()
+        qr_code = await login_frame.locator(".qr-login-page").screenshot()
         yield qr_code
 
         log.info("等待页面刷新")
@@ -36,8 +36,6 @@ async def browser_get_mys_cookie():
         log.debug(raw_cookies)
         cookies = {k.get("name"): k.get("value") for k in raw_cookies}
         log.debug(cookies)
-
-        await page.wait_for_timeout(30000)
         yield cookies
 
 
