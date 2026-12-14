@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
 
-class GroupBotInfo(BaseModel):
+class BotInfo(BaseModel):
     """
     获取用户信息响应体
     """

@@ -7,7 +7,7 @@ from .log import logger as log
 from .utils import limited_size_dict
 lazy from .types.qq_api import (
     file_update,
-    group_bot_info,
+    get_bot_info,
     group_info,
     markdown_media_image_upload,
     send_message,
@@ -49,7 +49,7 @@ class QQ_Api:
         self.QQ_BOT = QQ_BOT
         self.GROUP_MESSAGES_SEQ_MANAGER = GroupMessageSeqManager()
         self._group_info_cache: dict[str, group_info.GroupInfo] = {}
-        self._bot_info_cache: group_bot_info.GroupBotInfo | None = None
+        self._bot_info_cache: get_bot_info.BotInfo | None = None
 
     async def send_group_message(
         self, group_openid: str, message: send_message.GroupMessage
@@ -104,7 +104,7 @@ class QQ_Api:
             return self._bot_info_cache
 
         data = await self.QQ_BOT.get_qqbot_api("users/@me")
-        bot_info = group_bot_info.GroupBotInfo.model_validate(data)
+        bot_info = get_bot_info.BotInfo.model_validate(data)
         self._bot_info_cache = bot_info
         return bot_info
 
