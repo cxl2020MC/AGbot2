@@ -25,6 +25,8 @@ async def browser_get_mys_cookie():
         log.debug("点击二维码登录")
         login_frame = page.frame_locator("#mihoyo-login-platform-iframe")
         await login_frame.locator(".qr-login-btn").click()
+        log.debug("等待二维码加载")
+        await login_frame.locator(".qr-loaded").wait_for()
         log.info("请扫码登录")
         qr_code = await login_frame.locator(".qr-login-page").screenshot()
         yield qr_code
