@@ -36,8 +36,10 @@ class CornManager:
         self._running_tasks: set[asyncio.Task] = set()
 
         type(self).corn_manaers.add(self)
+        log.debug("定时任务管理器初始化完成")
 
     def add_task(self, task: CornTask):
+        log.debug(f"添加定时任务: {task}")
         self.tasks.append(task)
 
     async def _run_task(self, task: CornTask):
