@@ -324,7 +324,7 @@ class AIPlugin:
             getattr(event_data.author, "member_nickname", "未知")
         }({event_data.author.username})]({event_data.author.id})[{
             event_data.message_type.name
-        }]{message_type_flag}: {event_data.content}
+        }][{"|".join(message_type_flag)}]: {event_data.content}
 [{"]\n[".join(message_metadata)}]
 
 你的状态: {self.flow_control_manager.get_status_message()}
