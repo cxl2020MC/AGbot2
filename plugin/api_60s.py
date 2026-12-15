@@ -87,7 +87,7 @@ async def render_daily_info_image():
     data_url = await data_url_utils.get_data_url_by_bytes(bytes_content, "text/html")
     img_bytes = await browser_utils.screenshot(
         data_url,
-        font_size_scale=4,
+        font_size_scale=3,
         color_scheme=browser_utils.use_time_get_color_scheme(),
     )
     return img_bytes
