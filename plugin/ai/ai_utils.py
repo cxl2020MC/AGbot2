@@ -22,15 +22,9 @@ from . import tool_calls_utils
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Iterable
-    
 
 
-client = openai.AsyncOpenAI(
-    default_headers={
-        "User-Agent": "AGbot2/2.0.0",
-        "x-opencode-session": "cxl2020mc-AGbot2",
-    }
-)
+client = openai.AsyncOpenAI()
 
 # AI_MODEL = "deepseek-flash"
 AI_MODEL = "deepseek-v4.1-flash"
@@ -104,7 +98,7 @@ class AiChatManager:
             role="system", content=system_message_content
         )
         self._tool_call_manager = tool_calls_utils.ToolCallManager()
-        self.name: str | None = name
+        self.name = name
         if tool_calls:
             self._tool_call_manager.add_tools(tool_calls)
 
@@ -168,6 +162,7 @@ class AiChatManager:
             tools=self._tool_call_manager.get_tools_list(),
             reasoning_effort="high",
             extra_body={"thinking": {"type": "enabled"}},
+            extra_headers={"X-Magpie-Session": self.name or "AGbot2-default-session"},
         )
         log.debug(f"AI响应: {completion}")
         return completion
