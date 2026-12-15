@@ -25,7 +25,7 @@ IMAGE_MODEL = "gpt-image-2.6-web"
 
 
 def replace_result_base64(response: ImagesResponse):
-    result = response.model_copy()
+    result = response.model_copy(deep=True)
     if not result.data or not result.data[0].b64_json:
         return result
 
