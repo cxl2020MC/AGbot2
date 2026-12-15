@@ -306,7 +306,10 @@ class AIPlugin:
                     )  # 每收到一条@消息，再次增加一个token
 
         matched_message = (
-            "\n".join(memory.model_dump_json() for memory in ai_memory_content)
+            "\n".join(
+                memory.model_dump_json(exclude={"embedding"})
+                for memory in ai_memory_content
+            )
             if ai_memory_content
             else "无"
         )
