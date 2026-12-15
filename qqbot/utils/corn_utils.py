@@ -48,7 +48,6 @@ class CornManager:
             await task.func()
         except Exception:
             log.exception(f"定时任务 {task.name} 运行出错 ({task})")
-        task.last_run = datetime.datetime.now()
         if task.once:
             self.tasks.remove(task)
         concurrency_task = asyncio.current_task()
@@ -58,6 +57,7 @@ class CornManager:
 
     async def run_task(self, task: CornTask):
         log.debug(f"定时任务 {task.name} 已触发，准备运行 ({task})")
+        task.last_run = datetime.datetime.now()
         concurrency_task = asyncio.create_task(self._run_task(task))
         self._running_tasks.add(concurrency_task)
 
