@@ -5,7 +5,9 @@ lazy import traceback
 
 from pydantic import BaseModel, Field
 
+from qqbot import qq_api
 from qqbot.log import logger as log
+from qqbot.types.qq_api import api_type, send_message
 from qqbot.utils import data_url_utils, data_utils
 
 from . import ai_utils
@@ -67,11 +69,23 @@ class ImageGenerateManager:
         try:
             image_bytes = await generate_image(args.prompt)
             message = [
-                ai_utils.make_text_content("你之前要求生成的图像生成成功"),
+                ai_utils.make_text_content(
+                    "你之前要求生成的图像生成成功，请查看下面的图像。生成完毕的图像已被发送到对话中"
+                ),
                 ai_utils.make_image_content(
                     await data_url_utils.get_data_url_by_bytes(image_bytes, "image/png")
                 ),
             ]
+            await (
+                await self.ai_plugin.bot.qq_api.get_file_uploader()
+            ).auto_update_file(
+                type=api_type.ApiType.GROUP,
+                open_id=self.ai_plugin.group_openid,
+                file_type=qq_api.file_update.FileType.图片,
+                file_name="screenshot.png",
+                file_data=image_bytes,
+                srv_send_msg=True,
+            )
         except Exception:  # noqa: BLE001
             log.exception("图像生成失败")
             message = (
@@ -80,6 +94,7 @@ class ImageGenerateManager:
         await self.ai_plugin.handle_message(
             ai_utils.AiRawMessages(content=ai_utils.make_user_message(message))
         )
+
         # 移除当前任务（不存在时忽略）
         self.generate_image_tasks.discard(asyncio.current_task())
         log.debug(f"当前图像生成任务队列: {self.generate_image_tasks}")
