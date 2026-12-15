@@ -257,6 +257,7 @@ class AIPlugin:
                 system_message_content,
                 tool_calls=tools,
                 name=f"AIPlugin-{group_info.group_name}",
+                session_id=f"AIPlugin-{group_info.group_openid}-{bot_info.id}",
                 on_context_completion=self.on_context_completion,
             )
         return self.ai_chat_manager

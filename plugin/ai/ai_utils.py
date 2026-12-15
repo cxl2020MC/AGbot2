@@ -90,6 +90,7 @@ class AiChatManager:
         tool_calls: list[tool_calls_utils.Tool] | None = None,
         name: str | None = None,
         *,
+        session_id: str | None = None,
         on_context_completion: Callable[[str], Awaitable[None]] | None = None,
     ):
         self.ai_messages: list[ChatCompletionMessageParam] = []
@@ -99,6 +100,7 @@ class AiChatManager:
         )
         self._tool_call_manager = tool_calls_utils.ToolCallManager()
         self.name = name
+        self.session_id = session_id
         if tool_calls:
             self._tool_call_manager.add_tools(tool_calls)
 
@@ -162,7 +164,7 @@ class AiChatManager:
             tools=self._tool_call_manager.get_tools_list(),
             reasoning_effort="high",
             extra_body={"thinking": {"type": "enabled"}},
-            extra_headers={"X-Magpie-Session": self.name or "AGbot2-default-session"},
+            extra_headers={"X-Magpie-Session": self.session_id or "AGbot2-default-session"},
         )
         log.debug(f"AI响应: {completion}")
         return completion
