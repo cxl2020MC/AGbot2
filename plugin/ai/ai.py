@@ -25,6 +25,7 @@ from . import (
     ai_utils,
     file_utils,
     flow_control,
+    image_generate,
     nbnhhsh,
     subagent_utils,
     system_prompt,
@@ -148,6 +149,9 @@ class AIPlugin:
         self.bot: QQ_Bot = bot
         self.ai_chat_manager: ai_utils.AiChatManager | None = None
         self.flow_control_manager = flow_control.RateLimiterManager()  # 流控管理器
+        self.image_generate_manager = image_generate.ImageGenerateManager(
+            self
+        )  # 图片生成管理器
         # self.subagent_manager: subagent_utils.SubAgent | None = None
         self.group_message_queue: asyncio.Queue[qq_message.Message | AiRawMessages] = (
             asyncio.Queue()
@@ -250,6 +254,12 @@ class AIPlugin:
                         description="向AI提问，用于处理短时间无法直接回答的问题，可以用于深度研究等多的用途，作为异步函数调用，会在处理完成后异步返回AI的回答",
                         model=subagent_utils.AskAIToolParam,
                         function=self.ask_ai_tool_call,
+                    ),
+                    tool_calls_utils.Tool(
+                        name="generate_image",
+                        description="根据输入的提示词生成图像",
+                        model=image_generate.ImageGenerateRequest,
+                        function=self.image_generate_manager.generate_image_tool,
                     ),
                 ]
             )

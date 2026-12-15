@@ -1,5 +1,5 @@
-import asyncio
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
+lazy import asyncio
 lazy import traceback
 
 from pydantic import BaseModel, Field
@@ -9,6 +9,8 @@ from qqbot.log import logger as log
 from . import ai_utils, tool_calls_utils, web_search
 
 if TYPE_CHECKING:
+    from typing import ClassVar, Self
+
     from .ai import AIPlugin
 
 TOOLS = [
@@ -33,7 +35,7 @@ class AskAIToolParam(BaseModel):
 
 
 class SubAgent:
-    SubAgentList: ClassVar[list[SubAgent]] = []
+    SubAgentList: ClassVar[set[Self]] = set()
 
     def __init__(self, ai_plugin: AIPlugin, agent_name: str):
         self.agent_name = agent_name
@@ -43,7 +45,7 @@ class SubAgent:
             tool_calls=TOOLS,
         )
         self.ask_ai_tasks: set[asyncio.Task] = set()
-        type(self).SubAgentList.append(self)
+        type(self).SubAgentList.add(self)
 
     def get_agent_name(self):
         return self.agent_name
