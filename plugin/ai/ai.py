@@ -304,16 +304,16 @@ class AIPlugin:
         if event_data.author.union_openid == "1AE10B8401B2C79FAC54EA62A9EE2272":
             message_type_flag.append("主人")
 
-        mentions = getattr(event_data, "mentions", None)
-
-        if mentions:
-            bot_openid = (await self.bot.qq_api.get_bot_info()).union_openid
-            for mention in mentions:
-                if mention.id == bot_openid:
-                    message_type_flag.append("被@")
-                    self.flow_control_manager.add_tokens(
-                        1
-                    )  # 每收到一条@消息，再次增加一个token
+        if isinstance(event_data, qq_message.GroupMessage):
+            mentions = event_data.mentions
+            if mentions:
+                for mention in mentions:
+                    if mention.is_you:
+                        message_type_flag.append("被@")
+                        self.flow_control_manager.add_tokens(
+                            1
+                        )  # 每收到一条@消息，再次增加一个token
+                        break
 
         matched_message = (
             "\n".join(
