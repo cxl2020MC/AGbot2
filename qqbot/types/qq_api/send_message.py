@@ -23,7 +23,7 @@ class MessageExtInfo(BaseModel):
     )
 
 
-class BaseMessage(BaseModel):
+class _BaseMessage(BaseModel):
     # msg_type: GroupMessageType = GroupMessageType.TXT
     content: str | None = None
     markdown: MessageMarkdown | None = None
@@ -35,7 +35,11 @@ class BaseMessage(BaseModel):
     message_reference: MessageReference | None = None
 
 
-class GroupMessage(BaseMessage):
+class BaseMessage(_BaseMessage):
+    msg_type: GroupMessageType | PrivateMessageType = GroupMessageType.TXT
+
+
+class GroupMessage(_BaseMessage):
     msg_type: GroupMessageType = GroupMessageType.TXT
 
 
@@ -63,7 +67,7 @@ class InputNotify(BaseModel):
     input_second: int = Field(..., description="状态持续时间，最长60s")
 
 
-class PrivateMessage(BaseMessage):
+class PrivateMessage(_BaseMessage):
     msg_type: PrivateMessageType = PrivateMessageType.TXT
     is_wakeup: bool | None = None
     input_notify: InputNotify | None = None
