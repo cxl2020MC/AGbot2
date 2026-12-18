@@ -65,12 +65,20 @@ class PrivateMessageType(IntEnum):
 class InputNotify(BaseModel):
     input_type: int = 1
     input_second: int = Field(..., description="状态持续时间，最长60s")
+    """
+    输入状态通知，最长60s。仅私聊可用
+    """
 
 
 class PrivateMessage(_BaseMessage):
     msg_type: PrivateMessageType = PrivateMessageType.TXT
     is_wakeup: bool | None = None
     input_notify: InputNotify | None = None
+    """输入状态通知，最长60s。仅私聊可用"""
+    suggest_prompt: SuggestPrompt | None = None
+    """
+    自动建议结构 可使用消息类型：文本，md 一个消息最多3个自动建议，每条建议最多为20个汉字，不能为空。
+    """
 
 
 class PrivateMessageResponse(BaseModel):
@@ -219,3 +227,8 @@ class Keyboard(BaseModel):
     content: KeyboardContent | None = Field(
         None, description="自定义键盘布局。与 id 互斥，用于自定义按钮"
     )
+
+
+class SuggestPrompt(BaseModel):
+    text: str = Field(..., description="提示内容")
+    """提示内容，最多20个汉字"""
