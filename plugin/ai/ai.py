@@ -56,7 +56,6 @@ class DeleteMessageToolParam(BaseModel):
     message_id: str = Field(..., description="需要删除的消息的消息id")
 
 
-
 async def get_image_from_url(url: str, filename: str):
     log.info(f"从URL获取图片: {url}, filename: {filename}")
 
@@ -179,26 +178,25 @@ class AIPlugin:
                 msg_type = send_message.GroupMessageType.MARKDOWN
                 break
 
-        return_data = await bot.qq_api.send_group_message(
-            self.group_openid,
-            send_message.GroupMessage(
-                msg_type=msg_type,
-                markdown=send_message.MessageMarkdown(content=tool_args.content)
-                if msg_type == send_message.GroupMessageType.MARKDOWN
-                else None,
-                content=tool_args.content
-                if msg_type == send_message.GroupMessageType.TXT
-                else None,
-                message_reference=send_message.MessageReference(message_id=ref_msg_idx)
-                if ref_msg_idx
-                else None,
-                msg_seq=bot.qq_api.GROUP_MESSAGES_SEQ_MANAGER.get_group_message_seq(
-                    ref_msg_idx
-                )
-                if ref_msg_idx
-                else None,
-            ),
+        message = send_message.GroupMessage(
+            msg_type=msg_type,
+            markdown=send_message.MessageMarkdown(content=tool_args.content)
+            if msg_type == send_message.GroupMessageType.MARKDOWN
+            else None,
+            content=tool_args.content
+            if msg_type == send_message.GroupMessageType.TXT
+            else None,
+            message_reference=send_message.MessageReference(message_id=ref_msg_idx)
+            if ref_msg_idx
+            else None,
+            msg_seq=bot.qq_api.GROUP_MESSAGES_SEQ_MANAGER.get_group_message_seq(
+                ref_msg_idx
+            )
+            if ref_msg_idx
+            else None,
         )
+
+        return_data = await bot.qq_api.send_group_message(self.group_openid, message)
         log.debug(f"发送消息返回: {return_data}")
         self.flow_control_manager.reduce_tokens(
             len(tool_args.content) / 10
