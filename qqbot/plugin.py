@@ -7,6 +7,7 @@ from .log import logger as log
 from .types import bot_event
 from .types.qq_events import qq_message
 from .types.qq_events.qq_event import QQEventType
+from .utils import command_utils_v2
 lazy from .qq_bot import QQ_Bot
 
 type PluginCommandEventListenerFunction = collections.abc.Callable[
@@ -62,25 +63,14 @@ class PluginManager:
             )
 
     async def handle_command_event(self, event_data: qq_message.Message):
-        content = event_data.content.strip()
-        command_start_with = "/"
-        bot_openid = await self.get_bot_openid()
-        at_prefix = f"<@{bot_openid}>"
-
-        # 1. 统一去掉 @bot 前缀（带不带空格都兼容）
-        if content.startswith(at_prefix):
-            content = content[len(at_prefix) :].lstrip()
-
-        # 2. 判断是否以命令前缀开头，如果不是则直接返回
-        if not content.startswith(command_start_with):
+        command_and_arg = command_utils_v2.get_command_and_arg_text(event_data)
+        if not command_and_arg:
             return
 
-        # 3. 提取命令文本
-        # command_text = content.split(maxsplit=1)[0][len(command_start_with) :]
-        command_text = content.partition(" ")[0][len(command_start_with) :]
-
         for plugin in self.plugins:
-            await plugin._command_event_handler(command_text, event_data, self.bot_obj)
+            await plugin._command_event_handler(
+                command_and_arg.command_text, event_data, self.bot_obj
+            )
 
 
 class Plugin:
@@ -97,8 +87,7 @@ class Plugin:
         self._PluginLoadEventListeners: list[PluginLoadEventListener] = []
 
     def register_event_listener(self, event_type: QQEventType, listener: EventListener):
-        if event_type not in self._EventListeners:
-            self._EventListeners[event_type] = []
+        self._EventListeners.setdefault(event_type, [])
         log.debug(f"注册事件监听器: {event_type}[{listener}]")
         self._EventListeners[event_type].append(listener)
 
