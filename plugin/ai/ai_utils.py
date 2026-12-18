@@ -164,7 +164,9 @@ class AiChatManager:
             tools=self._tool_call_manager.get_tools_list(),
             reasoning_effort="high",
             extra_body={"thinking": {"type": "enabled"}},
-            extra_headers={"X-Magpie-Session": self.session_id or "AGbot2-default-session"},
+            extra_headers={
+                "X-Magpie-Session": self.session_id or "AGbot2-default-session"
+            },
         )
         log.debug(f"AI响应: {completion}")
         return completion
