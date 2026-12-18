@@ -9,6 +9,7 @@ from .utils import limited_size_dict
 lazy from .types.qq_api import (
     file_update,
     get_bot_info,
+    get_group_bot_state,
     group_info,
     markdown_media_image_upload,
     send_message,
@@ -50,6 +51,7 @@ class QQ_Api:
         self.GROUP_MESSAGES_SEQ_MANAGER = GroupMessageSeqManager()
         self._group_info_cache: dict[str, group_info.GroupInfo] = {}
         self._bot_info_cache: get_bot_info.BotInfo | None = None
+        self._group_bot_state_cache: dict[str, get_group_bot_state.GroupBotState] = {}
 
     async def send_group_message(
         self, group_openid: str, message: send_message.GroupMessage
@@ -106,6 +108,15 @@ class QQ_Api:
         data = await self.QQ_BOT.get_qqbot_api("users/@me")
         bot_info = get_bot_info.BotInfo.model_validate(data)
         self._bot_info_cache = bot_info
+        return bot_info
+
+    async def get_group_bot_state(self, group_openid: str):
+        if group_openid in self._group_bot_state_cache:
+            return self._group_bot_state_cache[group_openid]
+
+        data = await self.QQ_BOT.get_qqbot_api("v2/groups/{group_openid}/bot_state")
+        bot_info = get_group_bot_state.GroupBotState.model_validate(data)
+        self._group_bot_state_cache[group_openid] = bot_info
         return bot_info
 
     async def get_user_info(self, user_openid: str):
