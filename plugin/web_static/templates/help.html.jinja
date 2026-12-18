@@ -4,20 +4,23 @@
   {{ super() }}
   <style>
     .help-card {
-      /* display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-content: center; */
-      display: grid;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: balance;
+      flex-line-count: 2;
+      gap: .5em;
+
+      /* display: grid;
       grid-template-columns: repeat(auto-fit, minmax(20em, 1fr));
       gap: .5em;
-      padding: 1em;
-
+      padding: 1em; */
+      
       margin: 1em;
     }
 
     .plugin-item {
-      flex: 1 1 20em;
+      width: calc(50% - .5em);
+      /* flex: 1 1 20em; */
 
       .card-header {
         font-size: 1.5em;
@@ -96,12 +99,12 @@
         </div>
       {% endfor %}
     </div>
-  <script type="module">
+  <!-- <script type="module">
     import { MasonryGrid } from "https://cdn.jsdmirror.com/npm/smart-masonry-grid/+esm"
     const grid = new MasonryGrid(document.querySelector('.help-card'), {
       columns: 2,
       gap: 16,
       virtualize: false
     });
-  </script>
+  </script> -->
 {% endblock %}

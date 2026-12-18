@@ -16,10 +16,11 @@
 
 
     .help-card {
-      /* display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-content: center; */
+      display: flex;
+      flex-direction: column;
+      flex-wrap: balance;
+      flex-line-count: 2;
+      gap: .5em;
 
       /* display: grid;
       grid-template-columns: repeat(auto-fit, minmax(20em, 1fr));
@@ -30,7 +31,8 @@
     }
 
     .plugin-item {
-      flex: 1 1 20em;
+      width: calc(50% - .5em);
+      /* flex: 1 1 20em; */
 
       .card-header {
         font-size: 1.5em;
@@ -174,12 +176,12 @@
     </div>
   </footer>
   <script type="module">
-    import { MasonryGrid } from "https://cdn.jsdmirror.com/npm/smart-masonry-grid/+esm"
-    const grid = new MasonryGrid(document.querySelector('.help-card'), {
-      columns: 2,
-      gap: 16,
-      virtualize: false
-    });
+    // import { MasonryGrid } from "https://cdn.jsdmirror.com/npm/smart-masonry-grid/+esm"
+    // const grid = new MasonryGrid(document.querySelector('.help-card'), {
+    //   columns: 2,
+    //   gap: 16,
+    //   virtualize: false
+    // });
   </script>
 </body>
 
