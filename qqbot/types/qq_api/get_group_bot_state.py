@@ -60,13 +60,15 @@ class RecvMsgSetting(StrEnum):
 
     @property
     def chinese_name(self) -> str:
-        descriptions = {
-            RecvMsgSetting.ALL: "全量消息",
-            RecvMsgSetting.ONLY_MENTION: "仅提及",
-            RecvMsgSetting.MENTION_AND_CONTEXT: "提及和上下文",
-            RecvMsgSetting.UNKNOWN: "未知",
-        }
-        return descriptions.get(self, "未知")
+        match self:
+            case RecvMsgSetting.ALL:
+                return "全量消息"
+            case RecvMsgSetting.ONLY_MENTION:
+                return "仅提及"
+            case RecvMsgSetting.MENTION_AND_CONTEXT:
+                return "提及和上下文"
+            case RecvMsgSetting.UNKNOWN:
+                return "未知"
 
 
 class AdminPermission(BaseModel):

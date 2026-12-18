@@ -19,13 +19,15 @@ class UserRole(StrEnum):
 
     @property
     def chinese_name(self) -> str:
-        descriptions = {
-            UserRole.OWNER: "群主",
-            UserRole.ADMIN: "管理员",
-            UserRole.MEMBER: "成员",
-            UserRole.UNKNOWN: "未知",
-        }
-        return descriptions.get(self, "未知")
+        match self:
+            case UserRole.OWNER:
+                return "群主"
+            case UserRole.ADMIN:
+                return "管理员"
+            case UserRole.MEMBER:
+                return "成员"
+            case UserRole.UNKNOWN:
+                return "未知"
 
 
 class MessageType(IntEnum):
