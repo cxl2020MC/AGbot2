@@ -1,5 +1,6 @@
 lazy import collections
 
+from qqbot.log import logger as log
 lazy from qqbot.types.qq_events import qq_message
 
 CommandTextAndArg = collections.namedtuple(
@@ -40,6 +41,7 @@ def get_command_and_arg_text(event: qq_message.Message):
         for mention in event.mentions:
             if mention.is_you:
                 bot_openid = mention
+                log.debug(f"获取到 bot 的 openid: {bot_openid}")
                 break
         else:
             return
