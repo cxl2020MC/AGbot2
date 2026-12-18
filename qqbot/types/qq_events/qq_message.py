@@ -6,16 +6,26 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class UserRole(StrEnum):
-    群主 = "owner"
-    管理员 = "admin"
-    成员 = "member"
+    OWNER = "owner"
+    ADMIN = "admin"
+    MEMBER = "member"
 
     # 自定义类型
-    未知 = "unknown"
+    UNKNOWN = "unknown"
 
     @classmethod
     def _missing_(cls, value):
-        return cls.未知
+        return cls.UNKNOWN
+
+    @property
+    def chinese_name(self) -> str:
+        descriptions = {
+            UserRole.OWNER: "群主",
+            UserRole.ADMIN: "管理员",
+            UserRole.MEMBER: "成员",
+            UserRole.UNKNOWN: "未知",
+        }
+        return descriptions.get(self, "未知")
 
 
 class MessageType(IntEnum):

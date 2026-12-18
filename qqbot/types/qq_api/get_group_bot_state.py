@@ -47,16 +47,26 @@ class RecvMsgSetting(StrEnum):
     接收消息设置枚举
     """
 
-    全量消息 = "all"
-    仅提及 = "only_mention"
-    提及和上下文 = "mention_and_context"
+    ALL = "all"
+    ONLY_MENTION = "only_mention"
+    MENTION_AND_CONTEXT = "mention_and_context"
 
     # 自定义类型
-    未知 = "unknown"
+    UNKNOWN = "unknown"
 
     @classmethod
     def _missing_(cls, value):
-        return cls.未知
+        return cls.UNKNOWN
+
+    @property
+    def chinese_name(self) -> str:
+        descriptions = {
+            RecvMsgSetting.ALL: "全量消息",
+            RecvMsgSetting.ONLY_MENTION: "仅提及",
+            RecvMsgSetting.MENTION_AND_CONTEXT: "提及和上下文",
+            RecvMsgSetting.UNKNOWN: "未知",
+        }
+        return descriptions.get(self, "未知")
 
 
 class AdminPermission(BaseModel):
