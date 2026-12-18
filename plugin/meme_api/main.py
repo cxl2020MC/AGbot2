@@ -13,6 +13,7 @@ from qqbot.qq_bot import QQ_Bot
 # from qqbot.types.qq_api import send_message
 from qqbot.types.qq_api import api_type
 from qqbot.types.qq_events import qq_message
+lazy from qqbot.utils import command_utils_v2
 
 from . import api as meme_api
 from . import models as meme_models
@@ -26,7 +27,8 @@ plugin = plugin.Plugin("meme", "一个生成表情包的插件", "1.0.0")
 async def meme_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
     if isinstance(event_data, qq_message.GroupMessage):
-        command_list = shlex.split(event_data.content.strip())[1:]
+        command_and_arg = command_utils_v2.get_command_and_arg_text(event_data)
+        command_list = shlex.split(command_and_arg.arg_text) if command_and_arg else []
         parser = argparse.ArgumentParser(prog="meme", description="表情包生成器")
 
         parser.add_argument("key", help="表情包")
@@ -85,7 +87,7 @@ async def meme_command(event_data: qq_message.Message, bot: QQ_Bot):
             type=api_type.ApiType.GROUP,
             open_id=event_data.group_openid,
             file_type=qq_api.file_update.FileType.图片,
-            file_name="screenshot.jpg",
+            file_name="meme.png",
             file_data=img_bytes,
             srv_send_msg=True,
         )
