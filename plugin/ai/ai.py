@@ -10,17 +10,18 @@ from openai.types.chat import (
 from pydantic import BaseModel, Field
 
 from plugin.ai.ai_utils import AiRawMessages
-from qqbot import http_client, plugin
+from qqbot import plugin
 from qqbot.log import logger as log
 from qqbot.qq_bot import QQ_Bot
 
 # from qqbot.types.bot_event import MessageEventType
 from qqbot.types.qq_api import api_type, send_message
 from qqbot.types.qq_events import qq_message
-from qqbot.utils import command_utils, data_url_utils, message_sticker
+from qqbot.utils import message_sticker
 
 # from .ai_utils import AiChatManager, client
 from . import (
+    ai_chat_context_manager,
     ai_memory,
     ai_utils,
     file_utils,
@@ -71,7 +72,7 @@ async def get_image_from_url(url: str, filename: str):
     # )
     # return ai_utils.make_image_content(file_id=file.id)
 
-    return ai_utils.make_image_content(image_url=data_url)
+    return ai_chat_context_manager.make_image_content(image_url=data_url)
 
 
 async def get_image_from_url_tool(
@@ -349,7 +350,7 @@ class AIPlugin:
 {message_sticker_result_str if message_sticker_result else "无"}
 """
         messages_content: list[ChatCompletionContentPartParam] = [
-            ai_utils.make_text_content(messages_content_str)
+            ai_chat_context_manager.make_text_content(messages_content_str)
         ]
         if event_data.attachments:
             for attachment in event_data.attachments:
@@ -364,19 +365,19 @@ class AIPlugin:
                 elif attachment.content_type.startswith("voice"):
                     if attachment.asr_refer_text:
                         messages_content.append(
-                            ai_utils.make_text_content(
+                            ai_chat_context_manager.make_text_content(
                                 f"[语音转文字]: {attachment.asr_refer_text}",
                             )
                         )
                     else:
                         messages_content.append(
-                            ai_utils.make_text_content(
+                            ai_chat_context_manager.make_text_content(
                                 "[语音消息]: 无法识别语音内容",
                             )
                         )
 
         messages: list[ChatCompletionMessageParam] = [
-            ai_utils.make_user_message(messages_content),
+            ai_chat_context_manager.make_user_message(messages_content),
         ]
 
         return messages
@@ -431,7 +432,7 @@ class AIPlugin:
 
     async def clear_messages(self):
         log.info(f"清理群聊 {self.group_openid} 的上下文消息……")
-        await (await self.get_ai_chat_manager()).clear_messages()
+        await (await self.get_ai_chat_manager()).context_manager.clear_messages()
         await self.clear_loaded_memory()
         log.info(f"清理群聊 {self.group_openid} 的上下文消息完成。")
 

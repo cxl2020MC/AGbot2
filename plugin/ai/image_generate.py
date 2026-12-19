@@ -10,7 +10,7 @@ from qqbot.log import logger as log
 from qqbot.types.qq_api import api_type, send_message
 from qqbot.utils import data_url_utils, data_utils
 
-from . import ai_utils
+from . import ai_chat_context_manager, ai_utils
 
 if TYPE_CHECKING:
     from typing import ClassVar, Literal, Self
@@ -69,10 +69,10 @@ class ImageGenerateManager:
         try:
             image_bytes = await generate_image(args.prompt)
             message = [
-                ai_utils.make_text_content(
+                ai_chat_context_manager.make_text_content(
                     "你之前要求生成的图像生成成功，请查看下面的图像。生成完毕的图像已被发送到对话中"
                 ),
-                ai_utils.make_image_content(
+                ai_chat_context_manager.make_image_content(
                     await data_url_utils.get_data_url_by_bytes(image_bytes, "image/png")
                 ),
             ]
@@ -92,7 +92,9 @@ class ImageGenerateManager:
                 f"你之前要求生成的图像生成失败, 错误信息：{traceback.format_exc()}"
             )
         await self.ai_plugin.handle_message(
-            ai_utils.AiRawMessages(content=ai_utils.make_user_message(message))
+            ai_utils.AiRawMessages(
+                content=ai_chat_context_manager.make_user_message(message)
+            )
         )
 
         # 移除当前任务（不存在时忽略）

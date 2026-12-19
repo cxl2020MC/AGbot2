@@ -16,7 +16,6 @@ from openai.types.chat import (
 from pydantic import BaseModel
 
 from qqbot.log import logger as log
-from qqbot.types.qq_events import qq_message
 
 # from pydantic import BaseModel, Field
 # if TYPE_CHECKING:

@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from qqbot.log import logger as log
 
-from . import ai_utils, tool_calls_utils, web_search
+from . import ai_chat_context_manager, ai_utils, tool_calls_utils, web_search
 
 if TYPE_CHECKING:
     from typing import ClassVar, Self
@@ -52,9 +52,9 @@ class SubAgent:
 
     async def ask_ai(self, user_input: str):
         log.info(f"子代理 {self.agent_name} 收到用户输入: {user_input}")
-        await self.ai_chat_manager.add_user_message(user_input)
+        await self.ai_chat_manager.context_manager.add_user_message(user_input)
         response = await self.ai_chat_manager.handle_ai(
-            await self.ai_chat_manager.get_messages()
+            await self.ai_chat_manager.context_manager.get_messages()
         )
         log.info(f"子代理 {self.agent_name} 的 AI 响应: {response}")
         return response
@@ -72,7 +72,9 @@ class SubAgent:
             log.exception(f"子代理 {self.agent_name} 的 AI 响应处理失败")
             message = f"你之前委托的 `ask_ai` 工具函数 {self.agent_name} 的 AI 响应处理失败 {traceback.format_exc()}"
         await self.ai_plugin.handle_message(
-            ai_utils.AiRawMessages(content=ai_utils.make_user_message(message))
+            ai_utils.AiRawMessages(
+                content=ai_chat_context_manager.make_user_message(message)
+            )
         )
         self.ask_ai_tasks.discard(asyncio.current_task())
         type(self).SubAgentList.remove(self)
