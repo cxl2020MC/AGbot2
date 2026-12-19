@@ -224,7 +224,7 @@ class AiChatManager:
             )
             completion = await self.handle_ai(tool_result, run_count=run_count + 1)
 
-        if run_count == 0 and total_tokens > 200 * 1000:
+        if run_count == 0 and total_tokens > 300 * 1000:
             log.info("对话内容过长，进行总结以保留核心信息。")
             await self.context_completion()
 
