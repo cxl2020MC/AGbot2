@@ -2,6 +2,7 @@ lazy import json
 lazy import os
 
 from pydantic import BaseModel, Field
+lazy import yarl
 
 from qqbot import http_client
 
@@ -32,7 +33,7 @@ async def web_search(query: str, count: int = 10, need_content: bool = False):
     return response.json()
 
 
-async def web_fetch(url: str):
+async def deepseek_web_fetch(url: str):
     api_key = await get_deepseek_api_key()
     fetch_url = "https://api.deepseek.com/v1/tools/fetch"
     headers = {
@@ -43,8 +44,26 @@ async def web_fetch(url: str):
         "url": url,
     }
     response = await http_client.post(fetch_url, json=payload, headers=headers)
-    # response.raise_for_status()
+
     return response.json()
+
+
+async def raw_web_fetch(url: str):
+    response = await http_client.get(url)
+    if response.is_success:
+        return response.text
+    else:
+        raise RuntimeError(
+            f"网页抓取失败，状态码: {response.status_code}, 内容: {response.text}"
+        )
+
+
+async def web_fetch(url: str):
+    url_host = yarl.URL(url).host
+    if url_host == "raw.githubusercontent.com":
+        return await raw_web_fetch(url)
+    deepseek_web_fetch_result = await deepseek_web_fetch(url)
+    return deepseek_web_fetch_result
 
 
 class WebSearchToolParam(BaseModel):
