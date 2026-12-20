@@ -31,13 +31,6 @@ class PluginManager:
     def __init__(self, bot_obj: QQ_Bot):
         self.plugins: list[Plugin] = []
         self.bot_obj = bot_obj
-        self.bot_openid: str | None = None
-
-    async def get_bot_openid(self):
-        if self.bot_openid is None:
-            bot_info = await self.bot_obj.qq_api.get_bot_info()
-            self.bot_openid = bot_info.id
-        return self.bot_openid
 
     async def add_plugin(self, plugin_class: Plugin):
         log.info(f"添加插件: {plugin_class.name} - {plugin_class.description}")
