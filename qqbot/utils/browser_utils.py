@@ -6,13 +6,14 @@ lazy from typing import Literal
 lazy from playwright.async_api import (
     Browser,
     BrowserContext,
+    Playwright,
     async_playwright,
 )
 
 from ..log import logger as log
 
 browser: Browser | None = None
-# plawright: PlaywrightContextManager | None = None
+playwright_obj: Playwright | None = None
 
 
 def use_time_get_color_scheme():
@@ -21,14 +22,32 @@ def use_time_get_color_scheme():
     return color_scheme
 
 
+async def browser_connect_close_event_handler(browser_obj: Browser):
+    log.debug("浏览器连接关闭事件触发，清理浏览器对象")
+    await browser_obj.close()
+    log.debug("浏览器对象已关闭")
+    global browser
+    browser = None
+    log.debug("清理全局 Playwright 对象")
+    global playwright_obj
+    if playwright_obj:
+        await playwright_obj.stop()
+        playwright_obj = None
+        log.debug("全局 Playwright 对象已清理")
+    else:
+        log.warning("全局 Playwright 对象已为 None，无需清理")
+
+
 async def get_browser() -> Browser:
     global browser
     if browser is None:
+        global playwright_obj
         p = async_playwright()
         p = await p.start()
+        playwright_obj = p
         endpoint = os.getenv("BROWSER_WS_ENDPOINT", "ws://127.0.0.1:3000/")
         browser = await p.chromium.connect(endpoint)
-
+        browser.on("disconnected", browser_connect_close_event_handler)
     return browser
 
 
