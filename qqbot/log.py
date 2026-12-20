@@ -6,7 +6,6 @@ import queue
 
 from rich.logging import RichHandler
 
-
 logger = logging.getLogger("AGbot2")
 
 console_format = "{message}"
