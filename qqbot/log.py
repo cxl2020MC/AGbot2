@@ -1,8 +1,11 @@
+import atexit
 import logging
 import logging.handlers
 import os
+import queue
 
 from rich.logging import RichHandler
+
 
 logger = logging.getLogger("AGbot2")
 
@@ -41,6 +44,27 @@ file_error_handler = logging.handlers.TimedRotatingFileHandler(
 file_error_handler.setLevel(logging.ERROR)
 file_error_handler.setFormatter(logging.Formatter(file_format, style="{"))
 
+if not os.getenv("RUN_DOCKER"):
+    queue_console_handler = console_handler
+else:
+    queue_console_handler = console_docker_handler
+
+# 日志队列
+logger_queue = queue.Queue(-1)
+
+logger_queue_linstener = logging.handlers.QueueListener(
+    logger_queue,
+    queue_console_handler,
+    file_debug_handler,
+    file_info_handler,
+    file_error_handler,
+)
+print("日志队列监听器已启动")
+logger_queue_linstener.start()
+
+queue_handler = logging.handlers.QueueHandler(logger_queue)
+
+
 # logging.basicConfig(
 #     style="{",
 #     level=logging.NOTSET,
@@ -57,15 +81,25 @@ file_error_handler.setFormatter(logging.Formatter(file_format, style="{"))
 # logger = logging.getLogger("AGbot2")
 
 logger.setLevel(logging.DEBUG)
+logger.addHandler(queue_handler)
+
 # logger.propagate = False
 
-if not os.getenv("RUN_DOCKER"):
-    logger.addHandler(console_handler)
-else:
-    logger.addHandler(console_docker_handler)
-logger.addHandler(file_debug_handler)
-logger.addHandler(file_info_handler)
-logger.addHandler(file_error_handler)
+# if not os.getenv("RUN_DOCKER"):
+#     logger.addHandler(console_handler)
+# else:
+#     logger.addHandler(console_docker_handler)
+# logger.addHandler(file_debug_handler)
+# logger.addHandler(file_info_handler)
+# logger.addHandler(file_error_handler)
+
+
+def cleanup():
+    print("程序退出，关闭日志队列监听器")
+    logger_queue_linstener.stop()
+
+
+atexit.register(cleanup)
 
 
 if __name__ == "__main__":
