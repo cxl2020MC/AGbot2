@@ -174,7 +174,7 @@ class AIPlugin:
         bot = self.bot
         ref_msg_idx = tool_args.ref_msg_idx
         msg_type = send_message.GroupMessageType.TXT
-        for mark in ["#", "`", "![", "<qqbot-at-"]:
+        for mark in ["#", "`", "![", "<qqbot-at-", "$"]:
             if mark in tool_args.content:
                 msg_type = send_message.GroupMessageType.MARKDOWN
                 break
@@ -235,7 +235,7 @@ class AIPlugin:
                 0,
                 tool_calls_utils.Tool(
                     name="send_message",
-                    description="发送一条消息，支持 Markdown 格式（不支持 HTML 标签），你只能使用此工具函数发送消息，不能直接输出消息内容",
+                    description="发送一条消息，支持 Markdown 语法（不支持 HTML 标签）和 LaTeX 语法，你只能使用此工具函数发送消息，不能直接输出消息内容",
                     model=SendMessageToolParam,
                     function=self.send_message_tool_call,
                     need_scene=True,
