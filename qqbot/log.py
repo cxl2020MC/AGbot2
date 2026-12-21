@@ -57,6 +57,7 @@ logger_queue_linstener = logging.handlers.QueueListener(
     file_debug_handler,
     file_info_handler,
     file_error_handler,
+    respect_handler_level=True,
 )
 print("日志队列监听器已启动")
 logger_queue_linstener.start()
