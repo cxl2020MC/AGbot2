@@ -1,6 +1,6 @@
-import base64
 import re
 from dataclasses import dataclass
+lazy import base64
 
 
 @dataclass
@@ -12,17 +12,20 @@ class FaceTypeTag:
     encoded_ext: str | None
 
 
+# (1) 先提取出所有 faceType 标签块
+tag_pattern = re.compile(r"<faceType=[^>]+>")
+# (2) 再解析标签内部的 key=value 对（值可能有引号，也可能没有）
+attr_pattern = re.compile(r'(\w+)\s*=\s*(?:"([^"]*)"|([^,>\s]+))')
+
+
 def extract_faceType_tags(text):
     result_list = []
-    # 1) 先提取出所有 faceType 标签块
-    tag_pattern = re.compile(r"<faceType=[^>]+>")
 
-    # 2) 再解析标签内部的 key=value 对（值可能有引号，也可能没有）
-    attr_pattern = re.compile(r'(\w+)\s*=\s*(?:"([^"]*)"|([^,>\s]+))')
-
+    # (1) 先提取出所有 faceType 标签块
     for tag in tag_pattern.findall(text):
         print(tag)  # 输出: <faceType=1,faceId="178",ext="eyJ0ZXh0Ijoi5q2q56yRIn0=">
         inner = tag[1:-1]  # 去掉首尾的 < >
+        # (2) 再解析标签内部的 key=value 对（值可能有引号，也可能没有，也可能为空）
         attrs = {}
         for m in attr_pattern.finditer(inner):
             key = m.group(1)
