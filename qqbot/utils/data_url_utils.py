@@ -1,6 +1,7 @@
 import base64
 import mimetypes
 from typing import TYPE_CHECKING
+lazy import asyncio
 
 lazy import anyio
 lazy import filetype
@@ -36,7 +37,10 @@ async def get_minetype_by_bytes(data: bytes):
 
 
 async def get_data_url_by_bytes(data: bytes, mime_type: str):
-    encoded_data = base64.b64encode(data).decode("utf-8")
+    # encoded_data = (await asyncio.to_thread(base64.b64encode, data)).decode("utf-8")
+    encoded_data = await asyncio.to_thread(
+        lambda: base64.b64encode(data).decode("utf-8")
+    )
     return f"data:{mime_type};base64,{encoded_data}"
 
 
