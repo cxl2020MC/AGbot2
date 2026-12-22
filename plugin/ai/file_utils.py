@@ -2,7 +2,7 @@ import hashlib
 lazy import asyncio
 lazy import io
 
-lazy from PIL import Image
+lazy from PIL import Image, ImageSequence
 
 from qqbot import http_client
 from qqbot.log import logger as log
@@ -59,22 +59,38 @@ async def get_file_md5(file: bytes) -> str:
 async def compress_image(
     image_bytes: bytes,
     quality: int = 85,
-    method: int = 6,
+    method: int = 5,
 ) -> bytes:
     """
     压缩图片为 WEBP 格式。
     :param image_bytes: 原始图片字节数据
     :param quality: 压缩质量，默认 85
-    :param method: 压缩方法，默认 6
+    :param method: 压缩强度，0 ~ 6，默认 6
     :return: 压缩后的图片字节数据
     """
     with Image.open(io.BytesIO(image_bytes)) as img:
         buffer = io.BytesIO()
-        await asyncio.to_thread(
-            img.save, buffer, format="WEBP", quality=quality, method=method
-        )
-        compressed_bytes = buffer.getvalue()
-        return compressed_bytes
+        if not getattr(img, "is_animated", False):
+            log.debug("检测到静态图片，尝试压缩为 WEBP 格式")
+            await asyncio.to_thread(
+                img.save, buffer, format="WEBP", quality=quality, method=method
+            )
+        else:
+            log.debug(
+                f"检测到动图，共 {getattr(img, 'n_frames', '未知')} 帧，尝试压缩为 WEBP 动图"
+            )
+            await asyncio.to_thread(
+                img.save,
+                buffer,
+                format="WEBP",
+                save_all=True,
+                quality=quality,
+                method=method,
+                minimize_size=True,
+            )
+        log.debug(f"图片大小: {len(image_bytes)} -> {buffer.tell()} 字节")
+        # 返回压缩后的图片字节数据
+        return buffer.getvalue()
 
 
 async def compress_image_with_max_size(
@@ -157,4 +173,8 @@ if __name__ == "__main__":
 
     img = pathlib.Path("a.png").read_bytes()
     compressed_img = asyncio.run(compress_image(img))
-    pathlib.Path("compressed.png").write_bytes(compressed_img)
+    pathlib.Path("compressed.webp").write_bytes(compressed_img)
+
+    img = pathlib.Path("a.gif").read_bytes()
+    compressed_img = asyncio.run(compress_image(img))
+    pathlib.Path("compressed_gif.webp").write_bytes(compressed_img)
