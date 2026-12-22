@@ -1,4 +1,6 @@
 import hashlib
+lazy import asyncio
+lazy import io
 
 lazy from PIL import Image
 
@@ -33,9 +35,61 @@ async def fetch_image_data_url(url: str, block_other: bool = True) -> str:
     mime_type = await data_url_utils.get_minetype_by_bytes(img)
     return await data_url_utils.get_data_url_by_bytes(img, mime_type)
 
+async def fetch_image_and_compress_data_url(url: str, block_other: bool = True) -> str:
+    img = await fetch_image(url, block_other)
+    compressed_img = await compress_image(img)
+    log.debug(f"原图大小: {len(img)} 字节，压缩后的图片大小: {len(compressed_img)} 字节")
+    mime_type = await data_url_utils.get_minetype_by_bytes(compressed_img)
+    return await data_url_utils.get_data_url_by_bytes(compressed_img, mime_type)
+
 
 async def get_file_md5(file: bytes) -> str:
     return hashlib.md5(file).hexdigest()
+
+
+async def compress_image(
+    image_bytes: bytes,
+    quality: int = 85,
+    method: int = 6,
+) -> bytes:
+    """
+    压缩图片为 WEBP 格式。
+    :param image_bytes: 原始图片字节数据
+    :param quality: 压缩质量，默认 85
+    :param method: 压缩方法，默认 6
+    :return: 压缩后的图片字节数据
+    """
+    with Image.open(io.BytesIO(image_bytes)) as img:
+        buffer = io.BytesIO()
+        await asyncio.to_thread(
+            img.save, buffer, format="WEBP", quality=quality, method=method
+        )
+        compressed_bytes = buffer.getvalue()
+        return compressed_bytes
+
+
+async def compress_image_with_max_size(
+    image_bytes: bytes, max_size: int = 10 * 1024 * 1024
+) -> bytes:
+    """
+    压缩图片到指定大小以下（以字节为单位）。
+    :param image_bytes: 原始图片字节数据
+    :param max_size: 最大字节数，默认 10MB
+    :return: 压缩后的图片字节数据
+    """
+    if len(image_bytes) <= max_size:
+        return image_bytes
+
+    with Image.open(io.BytesIO(image_bytes)) as img:
+        quality = 95  # 初始质量
+        while True:
+            buffer = io.BytesIO()
+            await asyncio.to_thread(img.save, buffer, format="WEBP", quality=quality)
+            compressed_bytes = buffer.getvalue()
+            if len(compressed_bytes) <= max_size or quality <= 10:
+                break
+            quality -= 5  # 每次降低质量
+        return compressed_bytes
 
 
 # async def fetch_image(url: str) -> bytes:
@@ -84,9 +138,14 @@ def hamming_distance(hash1: str, hash2: str) -> int:
     return (int(hash1, 16) ^ int(hash2, 16)).bit_count()
 
 
-# if __name__ == "__main__":
-#     h1 = dhash("a.png")
-#     h2 = dhash("b.png")
-#     print("hash1:", h1)
-#     print("hash2:", h2)
-#     print("汉明距离:", hamming_distance(h1, h2))
+if __name__ == "__main__":
+    # h1 = dhash("a.png")
+    # h2 = dhash("b.png")
+    # print("hash1:", h1)
+    # print("hash2:", h2)
+    # print("汉明距离:", hamming_distance(h1, h2))
+    import pathlib
+
+    img = pathlib.Path("a.png").read_bytes()
+    compressed_img = asyncio.run(compress_image(img))
+    pathlib.Path("compressed.png").write_bytes(compressed_img)

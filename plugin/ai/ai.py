@@ -60,7 +60,8 @@ class DeleteMessageToolParam(BaseModel):
 async def get_image_from_url(url: str, filename: str):
     log.info(f"从URL获取图片: {url}, filename: {filename}")
 
-    data_url = await file_utils.fetch_image_data_url(url)
+    # data_url = await file_utils.fetch_image_data_url(url)
+    data_url = await file_utils.fetch_image_and_compress_data_url(url)
 
     # file = await ai_utils.client.files.create(
     #     file=(filename, img),
