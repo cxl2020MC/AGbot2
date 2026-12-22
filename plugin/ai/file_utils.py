@@ -41,7 +41,7 @@ async def fetch_image_and_compress_data_url(
     block_other: bool = True,
     *,
     quality: int = 85,
-    method: int = 5,
+    method: int = 4,
 ) -> str:
     img = await fetch_image(url, block_other)
     compressed_img = await compress_image(img, quality=quality, method=method)
@@ -57,7 +57,7 @@ async def get_file_md5(file: bytes) -> str:
 async def compress_image(
     image_bytes: bytes,
     quality: int = 85,
-    method: int = 5,
+    method: int = 4,
 ) -> bytes:
     """
     压缩图片为 WEBP 格式。
