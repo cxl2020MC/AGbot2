@@ -64,8 +64,8 @@ async def compress_image(
     """
     压缩图片为 WEBP 格式。
     :param image_bytes: 原始图片字节数据
-    :param quality: 压缩质量，默认 85
-    :param method: 压缩强度，0 ~ 6，默认 6
+    :param quality: 压缩质量，0 ~ 100
+    :param method: 压缩强度，0 ~ 6
     :return: 压缩后的图片字节数据
     """
     with Image.open(io.BytesIO(image_bytes)) as img:
