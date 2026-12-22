@@ -45,9 +45,7 @@ async def fetch_image_and_compress_data_url(
 ) -> str:
     img = await fetch_image(url, block_other)
     compressed_img = await compress_image(img, quality=quality, method=method)
-    log.debug(
-        f"原图大小: {len(img)} 字节，压缩后的图片大小: {len(compressed_img)} 字节"
-    )
+
     mime_type = await data_url_utils.get_minetype_by_bytes(compressed_img)
     return await data_url_utils.get_data_url_by_bytes(compressed_img, mime_type)
 
