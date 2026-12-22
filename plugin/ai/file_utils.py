@@ -2,7 +2,7 @@ import hashlib
 lazy import asyncio
 lazy import io
 
-lazy from PIL import Image, ImageSequence
+lazy from PIL import Image
 
 from qqbot import http_client
 from qqbot.log import logger as log
@@ -86,7 +86,9 @@ async def compress_image(
                 method=method,
                 minimize_size=True,
             )
-        log.debug(f"图片大小: {len(image_bytes)} -> {buffer.tell()} 字节")
+        log.debug(
+            f"图片大小: {len(image_bytes)} -> {buffer.tell()}[{buffer.tell() - len(image_bytes)}] 字节"
+        )
         # 返回压缩后的图片字节数据
         return buffer.getvalue()
 
