@@ -118,7 +118,7 @@ async def status_command(event_data: qq_message.Message, bot: QQ_Bot):
 def format_bytes(size: float):
     """把字节数格式化成可读字符串。"""
     units = ("B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB")
-    for unit in units:
+    for unit in units[:-1]:
         if abs(size) < 1024:
             return f"{size:.2f}{unit}"
         size /= 1024
