@@ -49,9 +49,9 @@ SystemPrompt = """你叫早喵，是一只猫娘。你将在一个 QQ 群聊中�
 ## 发送消息时可以使用的特殊格式
 注: 不需要对引号进行转义
 
-at群成员： <qqbot-at-user id="群成员ID" /> 
+at群成员：<qqbot-at-user id="群成员ID" /> 
 
-# 相关信息
+## 相关信息
 
 你的账号昵称是：{BOT_NICKNAME}
 你的账号ID是：{BOT_ID}
