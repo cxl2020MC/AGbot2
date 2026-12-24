@@ -275,11 +275,39 @@ class AIPlugin:
 
     async def generate_message(self, event_data: qq_message.Message):
         self.flow_control_manager.add_tokens(1)  # 每收到一条消息，增加一个token
+
+        attachment_content: list[ChatCompletionContentPartParam] = []
+        image_content: list[ChatCompletionContentPartParam] = []
+        if event_data.attachments:
+            for attachment in event_data.attachments:
+                # if attachment.asr_refer_text:
+                #     event_data.content += f"\n[语音转文字]: {attachment.asr_refer_text}"
+                if attachment.content_type.startswith("image"):
+                    log.debug(f"处理图片消息: {attachment}")
+                    image_content.append(
+                        await get_image_from_url(attachment.url, attachment.filename)
+                    )
+
+                elif attachment.content_type.startswith("voice"):
+                    if attachment.asr_refer_text:
+                        attachment_content.append(
+                            ai_chat_context_manager.make_text_content(
+                                f"[语音转文字]: {attachment.asr_refer_text}",
+                            )
+                        )
+                    else:
+                        attachment_content.append(
+                            ai_chat_context_manager.make_text_content(
+                                "[语音消息]: 无法识别语音内容",
+                            )
+                        )
+
         ai_memory_content = await ai_memory.search_memory(
-            f"[{event_data.author.username}] [{event_data.author.id}] {event_data.content}",
+            content=f"[{event_data.author.username}] [{event_data.author.id}] {event_data.content}",
             group_open_id=self.group_openid,
             # user_open_id=event_data.author.union_openid,
             filter_object_ids=self.load_memory_id_list,  # 传入已加载的记忆ID列表，避免重复加载
+            images=image_content,  # 传入图片内容，获取图片向量
         )
 
         memory_ids = [memory.id for memory in ai_memory_content]
@@ -350,33 +378,12 @@ class AIPlugin:
 ## 消息中的表情转换结果
 {message_sticker_result_str if message_sticker_result else "无"}
 """
+
         messages_content: list[ChatCompletionContentPartParam] = [
             ai_chat_context_manager.make_text_content(messages_content_str)
         ]
-        if event_data.attachments:
-            for attachment in event_data.attachments:
-                # if attachment.asr_refer_text:
-                #     event_data.content += f"\n[语音转文字]: {attachment.asr_refer_text}"
-                if attachment.content_type.startswith("image"):
-                    log.debug(f"处理图片消息: {attachment}")
-                    messages_content.append(
-                        await get_image_from_url(attachment.url, attachment.filename)
-                    )
-
-                elif attachment.content_type.startswith("voice"):
-                    if attachment.asr_refer_text:
-                        messages_content.append(
-                            ai_chat_context_manager.make_text_content(
-                                f"[语音转文字]: {attachment.asr_refer_text}",
-                            )
-                        )
-                    else:
-                        messages_content.append(
-                            ai_chat_context_manager.make_text_content(
-                                "[语音消息]: 无法识别语音内容",
-                            )
-                        )
-
+        messages_content.extend(attachment_content)
+        messages_content.extend(image_content)
         messages: list[ChatCompletionMessageParam] = [
             ai_chat_context_manager.make_user_message(messages_content),
         ]

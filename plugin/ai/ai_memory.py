@@ -2,6 +2,7 @@ import asyncio
 import os
 from datetime import datetime
 from enum import StrEnum
+lazy from collections.abc import Iterable, Sequence
 
 import openai
 
@@ -11,14 +12,20 @@ from pydantic import BaseModel, Field
 from pydantic_mongo import ObjectIdField
 from pymongo.errors import OperationFailure
 from pymongo.operations import SearchIndexModel
+lazy from openai.types.chat import ChatCompletionContentPartParam
 
 from qqbot.log import logger as log
 from qqbot.utils import db
+lazy from qqbot import http_client
 
-client = openai.AsyncOpenAI(
-    base_url=os.getenv("LLAMA_BASE_URL", "http://localhost:11434/v1"),
-    api_key=os.getenv("LLAMA_API_KEY", "ollama"),
-)
+EMBEDDING_MODEL = "embeddinggemma-2:270m"
+LLAMA_BASE_URL = os.getenv("LLAMA_BASE_URL", "http://localhost:11434/v1")
+LLAMA_API_KEY = os.getenv("LLAMA_API_KEY", "ollama")
+
+# client = openai.AsyncOpenAI(
+#     base_url=LLAMA_BASE_URL,
+#     api_key=LLAMA_API_KEY,
+# )
 db_collection: db.AsyncCollection | None = None
 _memory_cleanup_task: asyncio.Task[None] | None = None
 
@@ -70,13 +77,50 @@ async def get_collection() -> db.AsyncCollection:
     return db_collection
 
 
-async def get_embedding(text: str) -> list[float]:
-    response = await client.embeddings.create(
-        model="embeddinggemma-2:270m",
-        input=text,
+# async def get_embedding(text: str) -> list[float]:
+#     log.debug(f"获取文本 {text} 向量")
+#     response = await client.embeddings.create(
+#         model=EMBEDDING_MODEL,
+#         input=text,
+#     )
+#     embedding = response.data[0].embedding
+#     log.debug(f"获取文本 {text} 向量成功, embedding 维度: {len(embedding)}")
+#     return embedding
+
+
+async def get_embedding(
+    text: str, images: list[ChatCompletionContentPartParam] | None = None
+) -> list[float]:
+    log.debug(f"获取文本 {text}, 图片: {len(images) if images else 0}个 向量")
+    input_data = [{"type": "text", "text": text}]
+
+    request_data = {
+        "input": [
+            {"content": input_data},
+        ],
+        "encoding_format": "float",
+    }
+
+    response = await http_client.client.post(
+        url=f"{LLAMA_BASE_URL}/embeddings",
+        headers={
+            "Authorization": f"Bearer {LLAMA_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        json=request_data,
     )
-    embedding = response.data[0].embedding
-    log.debug(f"获取文本 {text} 向量成功, embedding 维度: {len(embedding)}")
+
+    if response.is_success:
+        response = response.json()
+    else:
+        error_message = f"获取文本 {text} 向量失败, 响应状态码: {response.status_code}, 响应内容: {await response.aread()}"
+        log.error(error_message)
+        raise ValueError(error_message)
+
+    embedding = response["data"][0]["embedding"]
+    log.debug(
+        f"获取文本： {text} ，图片: {len(images) if images else 0}个 向量成功, embedding 维度: {len(embedding)}"
+    )
     return embedding
 
 
@@ -86,11 +130,14 @@ async def search_memory(
     group_open_id: str | None = None,
     user_open_id: str | None = None,
     *,
+    images: list[ChatCompletionContentPartParam] | None = None,
     filter_score: float = 0.80,
     filter_object_ids: list[ObjectId] | None = None,
 ):
     db_collection = await get_collection()
-    embedding = await get_embedding(f"task: search result | query: {content}")
+    embedding = await get_embedding(
+        f"task: search result | query: {content}", images=images
+    )
     pipeline = [
         {
             "$vectorSearch": {
