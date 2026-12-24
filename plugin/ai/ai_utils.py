@@ -19,7 +19,7 @@ client = openai.AsyncOpenAI()
 
 # AI_MODEL = "deepseek-flash"
 # AI_MODEL = "deepseek-v4.1-flash"
-AI_MODEL = "deepseek-v4.1-flash-1214"
+AI_MODEL = "auto-deepseek-v4.1-flash-1214"
 # AI_MODEL = "auto-deepseek-v4-1-flash-free"
 
 
