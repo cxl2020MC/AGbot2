@@ -86,8 +86,10 @@ async def compress_image(
                 method=method,
                 minimize_size=True,
             )
+        raw_size = len(image_bytes)
+        compressed_size = buffer.tell()
         log.debug(
-            f"图片大小: {len(image_bytes)} -> {buffer.tell()}[{buffer.tell() - len(image_bytes)}] 字节"
+            f"图片大小: {raw_size} -> {compressed_size} ({compressed_size - raw_size}) [{(compressed_size / raw_size) * 100:.2f}%] 字节"
         )
         # 返回压缩后的图片字节数据
         return buffer.getvalue()
