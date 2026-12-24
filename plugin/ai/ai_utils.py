@@ -19,8 +19,8 @@ client = openai.AsyncOpenAI()
 
 # AI_MODEL = "deepseek-flash"
 # AI_MODEL = "deepseek-v4.1-flash"
-# AI_MODEL = "deepseek-v4.1-flash-1214"
-AI_MODEL = "auto-deepseek-v4-1-flash-free"
+AI_MODEL = "deepseek-v4.1-flash-1214"
+# AI_MODEL = "auto-deepseek-v4-1-flash-free"
 
 
 def pretty(obj):
@@ -138,7 +138,7 @@ class AiChatManager:
             )
             completion = await self.handle_ai(tool_result, run_count=run_count + 1)
 
-        if run_count == 0 and total_tokens > 150 * 1000:
+        if run_count == 0 and total_tokens > 200 * 1000:
             log.info("对话内容过长，进行总结以保留核心信息。")
             await self.context_completion()
 
