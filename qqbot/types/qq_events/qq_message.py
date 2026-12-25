@@ -1,6 +1,6 @@
 from datetime import datetime
 from enum import IntEnum, StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -50,14 +50,14 @@ class MessageType(IntEnum):
 class UserBase(BaseModel):
     id: str
     username: str
-    avatar: str
-    bot: bool
+    avatar: str = ""
+    bot: bool | None = None
     union_openid: str | None = None
 
 
 class GroupUser(UserBase):
     member_openid: str
-    member_role: UserRole
+    member_role: UserRole = Field(default=UserRole.UNKNOWN, description="群成员角色")
     member_nickname: str = Field(..., description="群成员昵称")  # 看起来不会是空的
 
 
@@ -172,10 +172,30 @@ class GroupNudgeUser(NudgeUserBase):
     """群成员 OpenID"""
     member_nickname: str
     """群昵称；未设置群昵称时回落为用户名称"""
-    bot: bool
+    bot: bool | None = None
     """是否为机器人"""
-    is_you: bool
+    is_you: bool | None = None
     """是否为当前机器人自己"""
+
+
+class NudgeMessageBase[Author: UserBase, NudgeUser: NudgeUserBase](BaseModel):
+    id: str
+    author: Author
+    content: str
+    timestamp: datetime
+    message_type: Literal[MessageType.戳一戳]
+
+    nudge: Nudge[NudgeUser] | None = None
+    """戳一戳信息。仅 message_type=104 时返回"""
+
+
+class GroupNudgeMessage(NudgeMessageBase[GroupUser, GroupNudgeUser]):
+    group_openid: str
+    union_group_openid: str | None = None
+
+
+class C2CNudgeMessage(NudgeMessageBase[C2CUser, C2CNudgeUser]):
+    pass
 
 
 class MessageBase[NudgeUser: NudgeUserBase](BaseModel):
@@ -208,4 +228,4 @@ class C2CMessage(MessageBase[C2CNudgeUser]):
     author: C2CUser
 
 
-type Message = GroupMessage | C2CMessage
+type Message = GroupMessage | C2CMessage | GroupNudgeMessage | C2CNudgeMessage
