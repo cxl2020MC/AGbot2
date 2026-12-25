@@ -146,9 +146,9 @@ class MessageNode(BaseModel):
     message_type: MessageType
 
 
-class Nudge(BaseModel):
-    from_: str = Field(..., alias="from")
-    to: str
+class Nudge[NudgeUser: NudgeUserBase](BaseModel):
+    from_: NudgeUser = Field(..., alias="from")
+    to: NudgeUser = Field(..., alias="to")
     nudge_target_openid: str
 
 
@@ -189,7 +189,7 @@ class MessageBase[NudgeUser: NudgeUserBase](BaseModel):
     ark_data: Any | None = None
     msg_elements: list[MsgElement] | None = None
 
-    nudge: NudgeUser | None = None
+    nudge: Nudge[NudgeUser] | None = None
     """戳一戳信息。仅 message_type=104 时返回"""
 
     # 文档没有这个, 不知道是只有群消息有还是全部都有
