@@ -92,7 +92,9 @@ async def get_embedding(
     text: str, images: list[ChatCompletionContentPartParam] | None = None
 ) -> list[float]:
     log.debug(f"获取文本 {text}, 图片: {len(images) if images else 0}个 向量")
-    input_data = [{"type": "text", "text": text}]
+    input_data: list[ChatCompletionContentPartParam] = [{"type": "text", "text": text}]
+    if images:
+        input_data.extend(images)
 
     request_data = {
         "input": [
