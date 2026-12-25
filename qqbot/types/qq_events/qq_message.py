@@ -31,12 +31,13 @@ class UserRole(StrEnum):
 
 
 class MessageType(IntEnum):
-    # 0=普通文本, 3=结构化卡片, 101=并行消息, 102=聊天记录, 103=引用消息
+    # 0=普通文本, 3=结构化卡片, 101=并行消息, 102=聊天记录, 103=引用消息, 104=戳一戳
     普通文本 = 0
     结构化卡片 = 3
     并行消息 = 101
     聊天记录 = 102
     引用消息 = 103
+    戳一戳 = 104
 
     # 自定义类型
     其他类型 = -1
@@ -145,7 +146,38 @@ class MessageNode(BaseModel):
     message_type: MessageType
 
 
-class MessageBase(BaseModel):
+class Nudge(BaseModel):
+    from_: str = Field(..., alias="from")
+    to: str
+    nudge_target_openid: str
+
+
+class NudgeUserBase(BaseModel):
+    id: str
+    """用户 OpenID，私聊时等于 user_openid，群聊时等于 member_openid"""
+    username: str
+    """用户名称"""
+    union_openid: str
+    """用户统一 OpenID"""
+
+
+class C2CNudgeUser(NudgeUserBase):
+    user_openid: str
+    """用户 OpenID"""
+
+
+class GroupNudgeUser(NudgeUserBase):
+    member_openid: str
+    """群成员 OpenID"""
+    member_nickname: str
+    """群昵称；未设置群昵称时回落为用户名称"""
+    bot: bool
+    """是否为机器人"""
+    is_you: bool
+    """是否为当前机器人自己"""
+
+
+class MessageBase[NudgeUser: NudgeUserBase](BaseModel):
     id: str
     # author: UserBase | GroupUser | C2CUser
     content: str
@@ -156,18 +188,22 @@ class MessageBase(BaseModel):
 
     ark_data: Any | None = None
     msg_elements: list[MsgElement] | None = None
+
+    nudge: NudgeUser | None = None
+    """戳一戳信息。仅 message_type=104 时返回"""
+
     # 文档没有这个, 不知道是只有群消息有还是全部都有
     parallel_message: ParallelMessage | None = None
 
 
-class GroupMessage(MessageBase):
+class GroupMessage(MessageBase[GroupNudgeUser]):
     author: GroupUser
     mentions: list[GroupMentionsUser] | None = None
     group_openid: str
     union_group_openid: str | None = None
 
 
-class C2CMessage(MessageBase):
+class C2CMessage(MessageBase[C2CNudgeUser]):
     author: C2CUser
 
 
