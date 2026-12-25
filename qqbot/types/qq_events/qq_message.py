@@ -158,7 +158,8 @@ class NudgeUserBase(BaseModel):
 class Nudge[NudgeUser: NudgeUserBase](BaseModel):
     from_: NudgeUser = Field(..., alias="from")
     to: NudgeUser = Field(..., alias="to")
-    nudge_target_openid: str
+    action: str
+    """动作文案。当前默认是 「戳一戳」"""
 
 
 class C2CNudgeUser(NudgeUserBase):
