@@ -178,33 +178,13 @@ class GroupNudgeUser(NudgeUserBase):
     """是否为当前机器人自己"""
 
 
-class NudgeMessageBase[Author: UserBase, NudgeUser: NudgeUserBase](BaseModel):
-    id: str
-    author: Author
-    content: str
-    timestamp: datetime
-    message_type: Literal[MessageType.戳一戳]
-
-    nudge: Nudge[NudgeUser] | None = None
-    """戳一戳信息。仅 message_type=104 时返回"""
-
-
-class GroupNudgeMessage(NudgeMessageBase[GroupUser, GroupNudgeUser]):
-    group_openid: str
-    union_group_openid: str | None = None
-
-
-class C2CNudgeMessage(NudgeMessageBase[C2CUser, C2CNudgeUser]):
-    pass
-
-
 class MessageBase[NudgeUser: NudgeUserBase](BaseModel):
     id: str
     # author: UserBase | GroupUser | C2CUser
     content: str
     timestamp: datetime
     message_type: MessageType
-    message_scene: MessageScene
+    message_scene: MessageScene | None = None
     attachments: list[MessageAttachment] | None = None
 
     ark_data: Any | None = None
@@ -228,4 +208,4 @@ class C2CMessage(MessageBase[C2CNudgeUser]):
     author: C2CUser
 
 
-type Message = GroupMessage | C2CMessage | GroupNudgeMessage | C2CNudgeMessage
+type Message = GroupMessage | C2CMessage

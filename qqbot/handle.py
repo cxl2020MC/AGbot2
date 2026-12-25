@@ -16,45 +16,33 @@ async def handle_event(
         return
     match event_type:
         case qq_event.QQEventType.C2C_MESSAGE_CREATE:
-            match event_data.get("message_type"):
-                case (
-                    qq_message.MessageType.普通文本
-                    | qq_message.MessageType.并行消息
-                    | qq_message.MessageType.结构化卡片
-                    | qq_message.MessageType.聊天记录
-                    | qq_message.MessageType.引用消息
-                ):
-                    event = qq_message.C2CMessage.model_validate(event_data)
-                    log.info(f"收到 C2C 消息: {event}")
-                    message_metadata: list[str] = [
-                        "消息ID: " + event.id,
-                        # "消息类型: " + event.message_type.name,
-                        f"消息索引: {event.message_scene.msg_idx}",
-                        f"引用目标消息索引: {event.message_scene.ref_msg_idx}",
-                    ]
-                    if event.msg_elements:
-                        message_metadata.append(f"消息元素: {event.msg_elements}")
-                    if event.parallel_message:
-                        message_metadata.append(
-                            f"消息节点: {event.parallel_message.msg_nodes}"
-                        )
+            event = qq_message.C2CMessage.model_validate(event_data)
+            log.info(f"收到 C2C 消息: {event}")
+            message_metadata: list[str] = [
+                "消息ID: " + event.id,
+                # "消息类型: " + event.message_type.name,
+            ]
+            if event.message_scene:
+                message_metadata.append(f"消息索引: {event.message_scene.msg_idx}")
+                message_metadata.append(
+                    f"引用目标消息索引: {event.message_scene.ref_msg_idx}"
+                )
 
-                    log.info(
-                        f"""收到来自 {event.author.username} ({event.author.id} {event.author.user_openid} {event.author.union_openid}) 的 {event.message_type.name} 消息: {event.content}
-        [{"]\n[".join(message_metadata)}]"""
-                    )
-                    await event_handle(
-                        qq_event.QQEventType.GROUP_MESSAGE_CREATE, event_data, bot_obj
-                    )
-                    await handle_message(
-                        [bot_event.MessageEventType.GROUP_MESSAGE], event, bot_obj
-                    )
-                case qq_message.MessageType.戳一戳:
-                    event = qq_message.C2CNudgeMessage.model_validate(event_data)
-                    log.info(f"收到 C2C 戳一戳消息: {event}")
-                    await event_handle(
-                        qq_event.QQEventType.C2C_MESSAGE_CREATE, event_data, bot_obj
-                    )
+            if event.msg_elements:
+                message_metadata.append(f"消息元素: {event.msg_elements}")
+            if event.parallel_message:
+                message_metadata.append(f"消息节点: {event.parallel_message.msg_nodes}")
+
+            log.info(
+                f"""收到来自 {event.author.username} ({event.author.id} {event.author.user_openid} {event.author.union_openid}) 的 {event.message_type.name} 消息: {event.content}
+[{"]\n[".join(message_metadata)}]"""
+            )
+            await event_handle(
+                qq_event.QQEventType.GROUP_MESSAGE_CREATE, event_data, bot_obj
+            )
+            await handle_message(
+                [bot_event.MessageEventType.GROUP_MESSAGE], event, bot_obj
+            )
         case qq_event.QQEventType.GROUP_AT_MESSAGE_CREATE:
             event = qq_message.GroupMessage.model_validate(event_data)
             log.info(f"收到群 @ 消息: {event_data}")
@@ -71,45 +59,34 @@ async def handle_event(
             )
 
         case qq_event.QQEventType.GROUP_MESSAGE_CREATE:
-            match event_data.get("message_type"):
-                case (
-                    qq_message.MessageType.普通文本
-                    | qq_message.MessageType.并行消息
-                    | qq_message.MessageType.结构化卡片
-                    | qq_message.MessageType.聊天记录
-                    | qq_message.MessageType.引用消息
-                ):
-                    event = qq_message.GroupMessage.model_validate(event_data)
-                    log.debug(f"收到群消息: {event}")
-                    group_info = await bot_obj.qq_api.get_group_info(event.group_openid)
-                    message_metadata: list[str] = [
-                        "消息ID: " + event.id,
-                        # "消息类型: " + event.message_type.name,
-                        f"消息索引: {event.message_scene.msg_idx}",
-                        f"引用目标消息索引: {event.message_scene.ref_msg_idx}",
-                    ]
-                    if event.msg_elements:
-                        message_metadata.append(f"消息元素: {event.msg_elements}")
-                    if event.parallel_message:
-                        message_metadata.append(
-                            f"消息节点: {event.parallel_message.msg_nodes}"
-                        )
+            event = qq_message.GroupMessage.model_validate(event_data)
+            log.debug(f"收到群消息: {event}")
+            group_info = await bot_obj.qq_api.get_group_info(event.group_openid)
+            message_metadata: list[str] = [
+                "消息ID: " + event.id,
+                # "消息类型: " + event.message_type.name,
+            ]
+            if event.message_scene:
+                message_metadata.append(f"消息索引: {event.message_scene.msg_idx}")
+                message_metadata.append(
+                    f"引用目标消息索引: {event.message_scene.ref_msg_idx}"
+                )
 
-                    log.info(
-                        f"""收到群 {group_info.group_name}({event.group_openid}) 内 {event.author.member_nickname}({event.author.username}) ({event.author.id} {event.author.member_openid} {event.author.union_openid})[{event.author.member_role.chinese_name}] 的 {event.message_type.name} 消息: {event.content}
-        [{"]\n[".join(message_metadata)}]"""
-                    )
-                    await event_handle(
-                        qq_event.QQEventType.GROUP_MESSAGE_CREATE, event_data, bot_obj
-                    )
-                    await handle_message(
-                        [bot_event.MessageEventType.GROUP_MESSAGE], event, bot_obj
-                    )
-                case qq_message.MessageType.戳一戳:
-                    event = qq_message.GroupNudgeMessage.model_validate(event_data)
-                    log.debug(f"收到群戳一戳消息: {event}")
-                    
+            if event.msg_elements:
+                message_metadata.append(f"消息元素: {event.msg_elements}")
+            if event.parallel_message:
+                message_metadata.append(f"消息节点: {event.parallel_message.msg_nodes}")
 
+            log.info(
+                f"""收到群 {group_info.group_name}({event.group_openid}) 内 {event.author.member_nickname}({event.author.username}) ({event.author.id} {event.author.member_openid} {event.author.union_openid})[{event.author.member_role.chinese_name}] 的 {event.message_type.name} 消息: {event.content}
+[{"]\n[".join(message_metadata)}]"""
+            )
+            await event_handle(
+                qq_event.QQEventType.GROUP_MESSAGE_CREATE, event_data, bot_obj
+            )
+            await handle_message(
+                [bot_event.MessageEventType.GROUP_MESSAGE], event, bot_obj
+            )
         case qq_event.QQEventType.GROUP_AT_MESSAGE_CREATE:
             event = qq_message.GroupMessage.model_validate(event_data)
             log.info(f"收到群 @ 消息: {event_data}")

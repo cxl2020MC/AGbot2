@@ -319,9 +319,13 @@ class AIPlugin:
         message_metadata: list[str] = [
             "消息ID: " + event_data.id,
             "消息类型: " + event_data.message_type.name,
-            f"消息索引: {event_data.message_scene.msg_idx}",
-            f"引用目标消息索引: {event_data.message_scene.ref_msg_idx}",
         ]
+        if event_data.message_scene:
+            message_metadata.append(f"消息索引: {event_data.message_scene.msg_idx}")
+            message_metadata.append(
+                f"引用目标消息索引: {event_data.message_scene.ref_msg_idx}"
+            )
+
         if event_data.msg_elements:
             message_metadata.append(f"消息元素: {event_data.msg_elements}")
         if event_data.parallel_message:
