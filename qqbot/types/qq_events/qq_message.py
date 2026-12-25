@@ -146,12 +146,6 @@ class MessageNode(BaseModel):
     message_type: MessageType
 
 
-class Nudge[NudgeUser: NudgeUserBase](BaseModel):
-    from_: NudgeUser = Field(..., alias="from")
-    to: NudgeUser = Field(..., alias="to")
-    nudge_target_openid: str
-
-
 class NudgeUserBase(BaseModel):
     id: str
     """用户 OpenID，私聊时等于 user_openid，群聊时等于 member_openid"""
@@ -159,6 +153,12 @@ class NudgeUserBase(BaseModel):
     """用户名称"""
     union_openid: str
     """用户统一 OpenID"""
+
+
+class Nudge[NudgeUser: NudgeUserBase](BaseModel):
+    from_: NudgeUser = Field(..., alias="from")
+    to: NudgeUser = Field(..., alias="to")
+    nudge_target_openid: str
 
 
 class C2CNudgeUser(NudgeUserBase):
