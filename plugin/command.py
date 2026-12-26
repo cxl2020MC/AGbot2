@@ -104,8 +104,13 @@ async def get_user_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
     if isinstance(event_data, qq_message.GroupMessage):
         message = f"""用户信息:
+昵称: {event_data.author.username}
 用户名: {event_data.author.member_nickname}
-用户ID: {event_data.author.member_openid}"""
+成员ID: {event_data.author.member_openid}
+UnionID: {event_data.author.union_openid}
+头像: {event_data.author.avatar}
+是否为机器人: {event_data.author.bot}
+"""
         await bot.qq_api.send_group_message(
             event_data.group_openid,
             send_message.GroupMessage(content=message),
