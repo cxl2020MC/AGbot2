@@ -110,6 +110,7 @@ async def get_embedding(
             "Content-Type": "application/json",
         },
         json=request_data,
+        timeout=30,
     )
 
     if response.is_success:
