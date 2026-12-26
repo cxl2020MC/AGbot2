@@ -20,7 +20,7 @@ plugin = plugin.Plugin("command", "一个简单的管理命令插件", "1.0.0")
 async def reboot_command(event_data: qq_message.Message, bot: QQ_Bot):
     print(event_data)
     if isinstance(event_data, qq_message.GroupMessage):
-        if not await permission_utils.is_admin(event_data.author.member_openid):
+        if not await permission_utils.is_admin(event_data.author.id):
             await bot.qq_api.send_group_message(
                 event_data.group_openid,
                 send_message.GroupMessage(content="你没有权限执行此命令"),
