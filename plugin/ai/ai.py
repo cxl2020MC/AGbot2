@@ -302,19 +302,23 @@ class AIPlugin:
                             )
                         )
 
-        ai_memory_content = await ai_memory.search_memory(
-            content=f"[{event_data.author.username}] [{event_data.author.id}] {event_data.content}",
-            group_open_id=self.group_openid,
-            # user_open_id=event_data.author.union_openid,
-            filter_object_ids=self.load_memory_id_list,  # 传入已加载的记忆ID列表，避免重复加载
-            images=image_content,  # 传入图片内容，获取图片向量
-        )
+        try:
+            ai_memory_content = await ai_memory.search_memory(
+                content=f"[{event_data.author.username}] [{event_data.author.id}] {event_data.content}",
+                group_open_id=self.group_openid,
+                # user_open_id=event_data.author.union_openid,
+                filter_object_ids=self.load_memory_id_list,  # 传入已加载的记忆ID列表，避免重复加载
+                images=image_content,  # 传入图片内容，获取图片向量
+            )
 
-        memory_ids = [memory.id for memory in ai_memory_content]
-        log.debug(f"添加已加载记忆ID: {memory_ids}")
-        self.load_memory_id_list.extend(memory_ids)  # 将记忆ID添加到已加载集合中
+            memory_ids = [memory.id for memory in ai_memory_content]
+            log.debug(f"添加已加载记忆ID: {memory_ids}")
+            self.load_memory_id_list.extend(memory_ids)  # 将记忆ID添加到已加载集合中
 
-        log.debug(f"命中的记忆内容: {ai_memory_content}")
+            log.debug(f"命中的记忆内容: {ai_memory_content}")
+        except Exception:  # noqa: BLE001
+            log.exception("搜索记忆内容时发生异常")
+            ai_memory_content = []
 
         message_metadata: list[str] = [
             "消息ID: " + event_data.id,
