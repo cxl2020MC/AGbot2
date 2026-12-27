@@ -2,10 +2,8 @@ import asyncio
 import os
 from datetime import datetime
 from enum import StrEnum
-lazy from collections.abc import Iterable, Sequence
 
-import openai
-
+# import openai
 # from typing import Annotated
 from bson import ObjectId
 from pydantic import BaseModel, Field
