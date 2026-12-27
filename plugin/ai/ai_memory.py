@@ -456,7 +456,7 @@ if __name__ == "__main__":
     async def test():
         # await memory_embedding_update()
         await search_memory(
-            "米葱苓sama🅥⁧~喵⁧‭[3D8574CD681F77EE1448095A26ED5F9A]: 去哪开gemini",
+            "米葱苓sama🅥[3D8574CD681F77EE1448095A26ED5F9A]: 哒哒哒哒哒",
             limit=10,
             filter_score=0.5,
             group_open_id="43B1153183A9A18A70D9BE5B07C8D45B",
