@@ -322,7 +322,8 @@ class AIPlugin:
 
         message_metadata: list[str] = [
             "消息ID: " + event_data.id,
-            "消息类型: " + event_data.message_type.name,
+            # 消息类型在下文重复
+            # "消息类型: " + event_data.message_type.name,
         ]
         if event_data.message_scene:
             message_metadata.append(f"消息索引: {event_data.message_scene.msg_idx}")
