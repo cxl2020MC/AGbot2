@@ -81,6 +81,8 @@ class AsyncBrowserContextManager[**P]:
 async def screenshot(
     url: str,
     *,
+    wait_for_load_state: Literal["domcontentloaded", "load", "networkidle"]
+    | None = None,
     full_page: bool = True,
     device_scale_factor: int = 1,
     font_size_scale: float | None = None,
@@ -98,7 +100,7 @@ async def screenshot(
         await page.add_style_tag(
             content=f"html {{ font-size: {font_size_scale * 100}% !important; }}"
         ) if font_size_scale is not None else None
-        await page.wait_for_load_state("networkidle")
+        await page.wait_for_load_state(wait_for_load_state)
 
         screenshot_bytes = await page.screenshot(full_page=full_page)
         await page.close()
