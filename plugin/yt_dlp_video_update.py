@@ -106,3 +106,13 @@ async def _bilibili_video_download_task(
             file_data=await video_file_path.read_bytes(),
             srv_send_msg=True,
         )
+        await video_file_path.unlink()  # 删除视频文件，释放空间
+
+if __name__ == "__main__":
+    import asyncio
+
+    async def test():
+        url = " https://www.bilibili.com/video/BV1i5SuztE44/"
+        await download_video(url)
+
+    asyncio.run(test())
