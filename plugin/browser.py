@@ -20,7 +20,9 @@ async def screenshot_command(event_data: qq_message.Message, bot: QQ_Bot):
         if not command_and_arg:
             return
         url = command_and_arg.arg_text
-        img_bytes = await browser_utils.screenshot(url)
+        img_bytes = await browser_utils.screenshot(
+            url, wait_for_load_state="networkidle"
+        )
         await (await bot.qq_api.get_file_uploader()).auto_update_file(
             type=api_type.ApiType.GROUP,
             open_id=event_data.group_openid,
