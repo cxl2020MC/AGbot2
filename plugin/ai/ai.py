@@ -301,6 +301,10 @@ class AIPlugin:
                                 "[语音消息]: 无法识别语音内容",
                             )
                         )
+                else:
+                    log.warning(
+                        f"收到未知类型的附件消息: {attachment.content_type}, 跳过处理。"
+                    )
 
         try:
             ai_memory_content = await ai_memory.search_memory(
@@ -382,9 +386,11 @@ class AIPlugin:
 你的状态: {self.flow_control_manager.get_status_message()}
 
 ## 命中的记忆内容
+
 {matched_message}
 
 ## 消息中的表情转换结果
+
 {message_sticker_result_str if message_sticker_result else "无"}
 """
 
