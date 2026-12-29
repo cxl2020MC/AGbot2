@@ -99,13 +99,15 @@ API_BASE_URL = yarl.URL(os.getenv("60S_API_BASE_URL", "https://60s.viki.moe/v3")
 
 async def get_60s_daily():
     url = API_BASE_URL / "60s"
+    log.debug(f"请求 {url}")
     response = await http_client.get(url)
     log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
 
 
 async def get_today_in_history():
-    url = API_BASE_URL / "today-in-history"
+    url = API_BASE_URL / "history"
+    log.debug(f"请求 {url}")
     response = await http_client.get(url)
     log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
@@ -113,6 +115,12 @@ async def get_today_in_history():
 
 async def get_ai_news():
     url = API_BASE_URL / "ai-news"
+    log.debug(f"请求 {url}")
     response = await http_client.get(url)
     log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
+
+if __name__ == "__main__":
+    lazy import pathlib
+    asyncio.run(render_daily_info_image())
+    pathlib.Path("daily_info.png").write_bytes(asyncio.run(render_daily_info_image()))
