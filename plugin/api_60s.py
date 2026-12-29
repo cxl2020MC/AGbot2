@@ -1,4 +1,7 @@
 lazy import asyncio
+lazy import os
+
+lazy import yarl
 
 from qqbot import http_client, plugin, qq_api
 from qqbot.log import logger as log
@@ -70,9 +73,7 @@ async def push_daily_info_task(bot: QQ_Bot):
 
 async def render_daily_info_image():
     daily_news = await get_60s_daily()
-    await asyncio.sleep(3)
     ai_news = await get_ai_news()
-    await asyncio.sleep(3)
     history_events = await get_today_in_history()
 
     help_content = await template.render_async(
@@ -93,25 +94,25 @@ async def render_daily_info_image():
     return img_bytes
 
 
-API_BASE_URL = "https://60s.viki.moe/v3/"
+API_BASE_URL = yarl.URL(os.getenv("60S_API_BASE_URL", "https://60s.viki.moe/v3"))
 
 
 async def get_60s_daily():
-    url = API_BASE_URL + "60s"
+    url = API_BASE_URL / "60s"
     response = await http_client.get(url)
     log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
 
 
 async def get_today_in_history():
-    url = API_BASE_URL + "today-in-history"
+    url = API_BASE_URL / "today-in-history"
     response = await http_client.get(url)
     log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
 
 
 async def get_ai_news():
-    url = API_BASE_URL + "ai-news"
+    url = API_BASE_URL / "ai-news"
     response = await http_client.get(url)
     log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
