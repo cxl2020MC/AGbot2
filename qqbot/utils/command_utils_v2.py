@@ -1,4 +1,7 @@
+lazy import annotationlib
 lazy import collections
+lazy import dataclasses
+lazy import typing
 
 from qqbot.log import logger as log
 lazy from qqbot.types.qq_events import qq_message
@@ -40,7 +43,8 @@ def get_command_and_arg_text(event: qq_message.Message):
     ):
         for mention in event.mentions:
             if mention.is_you:
-                bot_openid = mention
+                log.debug(f"获取到 bot 的 mention: {mention}")
+                bot_openid = mention.id
                 log.debug(f"获取到 bot 的 openid: {bot_openid}")
                 break
         else:
@@ -68,3 +72,30 @@ class CommandParser:
     def __init__(self):
         pass
 
+
+def command():
+    def decorator(cls):
+        # annotation = annotationlib.get_annotations(cls)
+        # type_hints = typing.get_type_hints(cls)
+        # print(annotation)
+        # print(type_hints)
+
+        for f in dataclasses.fields(cls):
+            print(f.name, f.type, f.default)
+            if (
+                f.default is dataclasses.MISSING
+                and f.default_factory is dataclasses.MISSING
+            ):
+                print(f"{f.name} 没有默认值")
+
+    return decorator
+
+
+if __name__ == "__main__":
+
+    @command()
+    @dataclasses.dataclass
+    class MyCommand:
+        dadadada: typing.Any
+        name: str = "hello"
+        age: int | None = None
