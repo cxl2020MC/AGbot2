@@ -76,9 +76,9 @@ async def render_daily_info_image():
     history_events = await get_today_in_history()
 
     help_content = await template.render_async(
-        daily_news=daily_news["data"],
-        ai_news=ai_news["data"],
-        history_events=history_events["data"],
+        daily_news=daily_news,
+        ai_news=ai_news,
+        history_events=history_events,
     )
     create_file_path = data_utils.DataDir / "daily_info.html"
     await create_file_path.write_text(help_content, encoding="utf-8")
@@ -93,7 +93,7 @@ async def render_daily_info_image():
     return img_bytes
 
 
-API_BASE_URL = "https://60s.viki.moe/v2/"
+API_BASE_URL = "https://60s.viki.moe/v3/"
 
 
 async def get_60s_daily():

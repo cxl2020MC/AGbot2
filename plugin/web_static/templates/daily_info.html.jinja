@@ -82,10 +82,10 @@
   <div class="card-group-head head">
     <div class="left">
       <h2>每天 60 秒读懂世界</h2>
-      <h3>{{ daily_news.date }} &#32 {{ daily_news.lunar_date }}</h3>
+      <h3>{{ daily_news.date }} &#32 {{ daily_news.lunarDate }}</h3>
     </div>
     <div class="right">
-      <h1>{{ daily_news.day_of_week }}</h1>
+      <h1>{{ daily_news.dayOfWeek }}</h1>
     </div>
   </div>
   <div class="card-group-content">
@@ -124,7 +124,7 @@
           <h3>{{ ai_new.title }}</h3>
           <div class="head-badge">{{ ai_new.source }}</div>
         </div>
-        <p>{{ ai_new.detail }}</p>
+        <p>{{ ai_new.description }}</p>
       </div>
     </div>
     {% endfor %}
