@@ -2,180 +2,330 @@
 <html lang="zh-CN">
 
 <head>
-    <link rel="stylesheet" href="../static/css/main.css" />
-    <style>
-        main {
-            padding: 1em;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../static/css/main.css" />
+  <title>帮助</title>
+
+  <style>
+    main {
+      padding: 1em;
+      display: flex;
+      flex-direction: column;
+      gap: 1em;
+    }
+
+    .header-div .header-right {
+      text-align: right;
+    }
+
+    .daily-info-card {
+      .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .head-badge {
+          font-size: 0.8em;
+          background-color: var(--blur-background-color);
+          padding: 0.2em 0.5em;
+          border-radius: 999em;
+        }
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+      }
+
+      .content {
+
+        /* padding: 1em; */
+        ol.item {
+          list-style: none;
+          padding: 0;
+          counter-reset: step;
+
+          li {
+            counter-increment: step;
+            margin-bottom: 1em;
             display: flex;
-            flex-direction: column;
-            gap: 1em;
+
+            &::before {
+              content: counter(step);
+              display: inline-flex;
+              width: 1.5em;
+              height: 1.5em;
+              border-radius: 999em;
+              background-color: var(--card-background-color);
+              background-color: var(--blur-background-color);
+
+              align-items: center;
+              justify-content: center;
+              margin-right: 0.5em;
+            }
+          }
         }
 
-        .header-div .header-right {
-            text-align: right;
+        p {
+          margin: 0;
         }
+      }
 
-        .daily-info-card {
-            .head {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-
-                .head-badge {
-                    font-size: 0.8em;
-                    background-color: var(--blur-background-color);
-                    padding: 0.2em 0.5em;
-                    border-radius: 999em;
-                }
-            }
-
-            h1,
-            h2,
-            h3 {
-                margin: 0;
-            }
-
-            .content {
-
-                /* padding: 1em; */
-                ol.item {
-                    list-style: none;
-                    padding: 0;
-                    counter-reset: step;
-
-                    li {
-                        counter-increment: step;
-                        margin-bottom: 1em;
-                        display: flex;
-
-                        &::before {
-                            content: counter(step);
-                            display: inline-flex;
-                            width: 1.5em;
-                            height: 1.5em;
-                            border-radius: 999em;
-                            background-color: var(--card-background-color);
-                            background-color: var(--blur-background-color);
-
-
-
-                            align-items: center;
-                            justify-content: center;
-                            margin-right: 0.5em;
-                        }
-                    }
-                }
-
-                p {
-                    margin: 0;
-                }
-            }
-
-            .tips {
-                text-align: center;
-            }
-        }
-
-    </style>
+      .tips {
+        text-align: center;
+      }
+    }
+  </style>
 </head>
 
 <body>
-    <header>
-        <div class="header-div">
-            <h1>每日推送</h1>
+  <header>
+    <div class="header-div">
+      <h1>每日推送</h1>
+    </div>
+  </header>
+  <main>
+    <div class="card-group daily-info-card daliy-60s">
+      <div class="card-group-head head">
+        <div class="left">
+          <h2>每天 60 秒读懂世界</h2>
+          <h3>2026-12-29 &#32 丙午年十一月廿一</h3>
         </div>
-    </header>
-    <main>
-        <div class="card-group daily-info-card daliy-60s">
-            <div class="card head">
-                <div class="left">
-                    <h2>每天 60 秒读懂世界</h2>
-                    <h3>2026-12-08 丙午年十月三十</h3>
-                </div>
-                <div class="right">
-                    <h1>星期二</h1>
-                </div>
-            </div>
-            <div class="card content">
-                <ol class="item">
-                    <li>暴雪、寒潮等 4 预警齐发：江西、湖南、广西等局地降温可达 14 至 16℃；湖北、陕西、河南等地有暴雪</li>
-                    <li>医保个人账户跨省共济全面支持跨省就医购药使用，覆盖所有省份、所有统筹地区</li>
-                    <li>2026 年访澳旅客累计已突破 4000 万人次，较 2025 年提前 26 天</li>
-                    <li>中国商飞在航展首日获 C919 超 200 架订单，其实际执行航班量超 7.1 万班次</li>
-                    <li>官方通报 “付费参观中国天眼”：全面停止有偿进入基地参观，涉事酒店停业，多人被处理</li>
-                    <li>国内首个 5G 智慧工地在成都投入使用，实现施工全过程数字化管理</li>
-                    <li>暴雪、寒潮等 4 预警齐发：江西、湖南、广西等局地降温可达 14 至 16℃；湖北、陕西、河南等地有暴雪</li>
-                    <li>医保个人账户跨省共济全面支持跨省就医购药使用，覆盖所有省份、所有统筹地区</li>
-                    <li>2026 年访澳旅客累计已突破 4000 万人次，较 2025 年提前 26 天</li>
-                    <li>中国商飞在航展首日获 C919 超 200 架订单，其实际执行航班量超 7.1 万班次</li>
-                    <li>官方通报 “付费参观中国天眼”：全面停止有偿进入基地参观，涉事酒店停业，多人被处理</li>
-                </ol>
-            </div>
-            <div class="card tips">
-                <h3>「只有回不去的过往，没有到不了的明天，坚持住，熬过黑暗，黎明就在不远的前方」</h3>
-            </div>
+        <div class="right">
+          <h1>星期二</h1>
         </div>
+      </div>
+      <div class="card-group-content">
+        <div class="card content">
+          <ol class="item">
+            <li>文旅部发布元旦、春节假期出游提示：注意低温、雨雪等预警预报信息</li>
+            <li>冰雪旅游带火冰雕师职业：日薪可达千元，团队一冬天可雕一两百件，更多年轻人加入</li>
+            <li>统计局：2025 年我国 GDP 最终核实为 1400573 亿元，比初步核算数减少 1306 亿元</li>
+            <li>新版《生物降解塑料购物袋》国标 2027 年 1 月 1 日起实施：标识、降解率等全面升级</li>
+            <li>《机动车号牌自动识别系统》国标明年 6 月起实施：识别车速上限提至 180km/h，分辨率升至 1080p</li>
+            <li>往来港澳人才签注政策实施范围扩大至全国：6 类人才可申请 5 年、3 年或 1 年多次签注，不限次数往来港澳</li>
+            <li>明年 1 月 1 日起扩大公民出入境证件 “全程网办” 实施范围，新增 52 个城市（地区），总数达 102 个</li>
+            <li>DeepSeek 研究员：到 2027 年底 AI 会强大到 “难以想象”，不能 “大睡” 坐等模型能力提升</li>
+            <li>国产运 12E 飞机实现南极首飞：飞越 9 个国家、历经 36 个架次，预计明年 2 月返航</li>
+            <li>国外多家航司收紧充电宝登机规定：超 3 万毫安时将禁止携带，严禁机上充电</li>
+            <li>Booking 缤客宣布：2027 年起不再接受内地用户新订内地住宿，相关房源仅向国际旅客开放</li>
+            <li>马尔代夫宣布永久禁止持以色列护照者进入，三个月后正式生效</li>
+            <li>福布斯预测苹果将于明年 3 月 1 日发布 iPhone 18 与 iPhone 18e，正式发售日期可能是 3 月 12 日</li>
+            <li>日本公布 2026 年劳动生产率国际比较：爱尔兰以每小时 173.9 美元居首，美国 104.8 美元排第 8，日本 62.5 美元排 31 位</li>
+            <li>特朗普称对古巴行动目标达成，不必采取更多行动；古巴宣布与美断交</li>
+          </ol>
+        </div>
+        <div class="card tips">
+          <h3>「人生没有白走的路，哪怕步履缓慢，只要不停向前，就一直在靠近目标。」</h3>
+        </div>
+      </div>
+    </div>
 
-        <div class="card-group daily-info-card ai-event">
-            <div class="card head">
-                <div class="left">
-                    <h2>AI 资讯快报</h2>
-                </div>
-                <div class="right">
-                    <h2>2026-12-07</h2>
-                </div>
-            </div>
-            <div class="content card">
-                <div class="ai-event-item">
-                    <div class="head">
-                        <h3>百度飞桨开源轻量级文档解析模型 PaddleOCR-VL-1.8</h3>
-                        <div class="head-badge">飞桨PaddlePaddle</div>
-                    </div>
-                    <p>百度飞桨推出 ，延续两阶段架构与0.9B紧凑模型。PaddleOCR-VL-1.8 在 OmniDocBench v1.6 取得97.44%高分，多语言基准 MDPBench
-                        突破91.02%为全球首个破90%的模型；生僻字识别精度由47.92%跃升至98.91%，单行文本升至86.43%。</p>
-                </div>
-            </div>
-            <div class="content card">
-                <div class="ai-event-item">
-                    <div class="head">
-                        <h3>OpenAI 与 Anthropic 联合声明，未发布 AI 模型发现密码学底层弱点</h3>
-                        <div class="head-badge">机器之心</div>
-                    </div>
-                    <p>OpenAI 与 Anthropic 发表联合声明，称双方在测试各自尚未发布的 AI
-                        模型时，分别发现了互联网密码技术底层数学原理中存在的弱点，具体成果暂不公开，已秘密通报美国政府。两家公司强调，该发现与 Anthropic 此前公开的四篇格密码学论文无关，也不影响 NIST
-                        的后量子密码标准，已将密码体系迁移计划提前至2027年上半年。</p>
-                </div>
-            </div>
+    <div class="card-group daily-info-card ai-event">
+      <div class="card-group-head head">
+        <div class="left">
+          <h2>AI 资讯快报</h2>
         </div>
+        <div class="right">
+          <h2>2026-12-28</h2>
+        </div>
+      </div>
+      <div class="card-group-content">
+        <div class="content card">
+          <div class="ai-event-item">
+            <div class="head">
+              <h3>词元星火式开源端侧Agent工程体系 Spark-ACE</h3>
+              <div class="head-badge">词元星火</div>
+            </div>
+            <p>
+              词元星火式开源端侧Agent工程体系。Spark-ACE专为1.7B／4B端侧小模型设计，解决云端Agent框架硬套本地模型成功率不足5%的问题，包含本地执行框架、办公任务评测基准、本地脱敏模型及技术白皮书四部分。框架内置四层确定性护栏，支持macOS与Windows核显免编译加速。
+            </p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="ai-event-item">
+            <div class="head">
+              <h3>谷歌 Antigravity 开放云端部署，所有用户可直接发布应用</h3>
+              <div class="head-badge">IT之家</div>
+            </div>
+            <p>谷歌宣布，所有用户现可通过Google Cloud远程代理直接部署应用，无需本地配置云工具。符合条件的谷歌AI
+              Pro或Ultra个人账号可免绑信用卡，免费部署最多10个线上应用。用户只需描述需求，系统能自动配置Cloud Run、Firestore和Google登录，并生成可分享的HTTPS链接。
+            </p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="ai-event-item">
+            <div class="head">
+              <h3>WorkBuddy Code 正式上线微信小程序</h3>
+              <div class="head-badge">腾讯WorkBuddy Code</div>
+            </div>
+            <p>微信小程序正式上线，让手机变身桌面 IDE 的随身控制台。用户扫码绑定后，打开微信可远程连接电脑，实时查看任务进展、一键审批权限、派发编码任务，还能在手机端浏览源码与
+              Diff、语音输入、发送图片及调用技能命令，同时支持操控远程机上的 CLI。</p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="ai-event-item">
+            <div class="head">
+              <h3>蚂蚁百灵正式开源多模态模型 Ling-3.3-flash</h3>
+              <div class="head-badge">百灵大模型</div>
+            </div>
+            <p>蚂蚁百灵正式开源多模态模型 ，支持原生 100 万 Token 超长上下文。Ling-3.3-flash 总参数约 560B、激活 25B，Artificial Analysis 智能指数从
+              30 分升至 41 分，输出 Token 数减少约 27%，复杂任务吞吐达上代 2.75 倍。其编程、3D 创作、跨应用办公等智能体能力显著提升，幻觉率降 40%。</p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="ai-event-item">
+            <div class="head">
+              <h3>阿里开源语音助手 Qwen Audio Agent 新增 Skydive 模式</h3>
+              <div class="head-badge">阿里语音AI</div>
+            </div>
+            <p>开源语音助手 推出全新 Skydive 模式，让 Mac 上的语音交互更进一步。Skydive 模式下，AI 助手能一边听你说话，一边实时观察屏幕并操作鼠标键盘；用户只需说出目标，Qwen
+              Audio Agent 会自行规划执行步骤，并根据屏幕变化和用户的反馈随时调整操作。</p>
+          </div>
+        </div>
+      </div>
+    </div>
 
-        <div class="card-group daily-info-card history-event">
-            <div class="card head">
-                <div class="left">
-                    <h2>历史上的今天</h2>
-                </div>
-                <div class="right">
-                    <h2>12-8</h2>
-                </div>
-            </div>
-            <div class="content card">
-                <div class="history-item">
-                    <div class="head">
-                        <h3>美国轧棉机的发明者伊莱·惠特尼出生</h3>
-                        <div class="head-badge">1765</div>
-                    </div>
-                    <p>伊莱·惠特尼（英文：Eli
-                        Whitney），美国发明家、机械工程师和企业家，1765年12月8日生于美国马萨诸塞州韦斯特博罗。1780-1782年在父亲开设的商店工作，制造、修理小提琴和各种五金零件。</p>
-                </div>
-            </div>
+    <div class="card-group daily-info-card history-event">
+      <div class="card-group-head head">
+        <div class="left">
+          <h2>历史上的今天</h2>
         </div>
-
-    </main>
-    <footer>
-        <div class="footer-info">
-            <p>代码由 cxl2020mc 编写</p>
-            <p>由 cxl2020mc 编写的具有超级牛力的 AGbot2 渲染</p>
+        <div class="right">
+          <h2>12-29</h2>
         </div>
-    </footer>
+      </div>
+      <div class="card-group-content">
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>清代政治家刘统勋逝世</h3>
+              <div class="head-badge">1773</div>
+            </div>
+            <p>刘统勋(1698-1773)，字延清，号尔钝，清内阁学士，刑部尚书，山东省高密县逄戈庄（原属诸城）人。刘墉之父。</p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>美国总统安德鲁·约翰逊出生</h3>
+              <div class="head-badge">1808</div>
+            </div>
+            <p>安德鲁·约翰逊是美国第17任总统。幼时家境贫寒，当过徒工，后来做过裁缝。</p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>英国首相威廉·尤尔特·格莱斯顿出生</h3>
+              <div class="head-badge">1809</div>
+            </div>
+            <p>威廉·尤尔特·格莱斯顿（英语：William Ewart
+              Gladstone，1809年12月29日－1898年5月19日），大英帝国时期政治家、作家，第41、43、45、47任英国首相（1868年－1874年，1880年－1885年，1886年，1892年－1894年）。
+            </p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>西班牙作曲家帕布罗·卡萨尔斯出生</h3>
+              <div class="head-badge">1876</div>
+            </div>
+            <p>帕布罗·卡萨尔斯（Pau Casals i
+              Defilló，1876年12月29日－1973年10月22日），西班牙大提琴演奏家，生于加泰罗尼亚。11岁进入巴塞罗那利赛欧高等音乐学院学习，师从加西亚教授，12岁开启职业演奏生涯。</p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>托马斯·爱迪生拿到收音机的专利</h3>
+              <div class="head-badge">1892</div>
+            </div>
+            <p>托马斯·阿尔瓦·爱迪生（Thomas Alva
+              Edison，1847年2月11日—1931年10月18日），出生于美国俄亥俄州米兰镇，美国发明家、物理学家、企业家，门洛帕克实验室创始人，通用电气公司创始人、托马斯·爱迪生公司创始人，瑞典皇家科学院外籍院士，美国国家科学院院士，海军咨询委员会原主席。
+            </p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>中国军事家、政治家聂荣臻出生</h3>
+              <div class="head-badge">1899</div>
+            </div>
+            <p>聂荣臻（1899-1992），字福骈，四川江津（现重庆市江津区）人。中华人民共和国著名革命家、政治家、军事家。</p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>英国经济学家罗纳德·哈里·科斯出生</h3>
+              <div class="head-badge">1910</div>
+            </div>
+            <p>罗纳德·哈里·科斯（Ronald H.
+              Coase，1910年12月29日-2013年9月2日），新制度经济学的鼻祖，美国芝加哥大学教授、芝加哥经济学派代表人物之一，法律经济学的创始人之一，曾提出“科斯定理”，1991年诺贝尔经济学奖的获得者。
+            </p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>孙中山当选为临时大总统</h3>
+              <div class="head-badge">1911</div>
+            </div>
+            <p>
+              孙中山（1866年11月12日-1925年3月12日），名文，字载之，号日新，又号逸仙，又名帝象，化名中山樵，伟大的民族英雄、伟大的爱国主义者、中国民主革命的伟大先驱，中华民国和中国国民党的缔造者，三民主义的倡导者，创立了《五权宪法》。
+            </p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>张学良 东北易帜</h3>
+              <div class="head-badge">1928</div>
+            </div>
+            <p>
+              东北易帜是指皇姑屯事件后，统治中国东北的奉系军阀首领张学良于1928年12月29日通电全国，宣布遵守三民主义，服从以蒋介石为首的南京国民政府，并在东北各省同时降下北洋政府的五色旗，换成南京国民政府的青天白日满地红旗的政治转向事件。
+            </p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>南京长江大桥正式建成通车</h3>
+              <div class="head-badge">1968</div>
+            </div>
+            <p>南京长江大桥是长江上第一座由中国自行设计和建造的双层式铁路、公路两用桥梁，在中国桥梁史上具有重要意义。1960年以“世界最长的公铁两用桥”被载入《吉尼斯世界纪录大全》。</p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>英国政治家莫里斯·哈罗德·麦克米伦逝世</h3>
+              <div class="head-badge">1986</div>
+            </div>
+            <p>哈罗德·麦克米伦（Harold Macmillan，1894年2月10日—1986年12月29日），出生于英国伦敦兰贝斯区的布里克斯顿，政治家、教育家、作家，保守党成员，英国首相。</p>
+          </div>
+        </div>
+        <div class="content card">
+          <div class="history-item">
+            <div class="head">
+              <h3>危地马拉结束36年的内战，签署和平协定</h3>
+              <div class="head-badge">1996</div>
+            </div>
+            <p>危地马拉共和国（西班牙语：República de Guatemala），台湾译为瓜地马拉，是中美洲的一个国家，位于北美洲大陆的南部。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-info">
+      <p>代码由 cxl2020mc 编写</p>
+      <p>由 cxl2020mc 编写的具有超级牛力的 AGbot2 渲染</p>
+    </div>
+  </footer>
 </body>
 
 </html>

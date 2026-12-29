@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100..900&display=swap');
+
 :root {
     color-scheme: light dark;
 }
@@ -36,7 +38,7 @@
 body {
     background-color: var(--background-color);
     color: var(--text-color);
-    font-family: system-ui, sans-serif;
+    font-family: "Noto Sans SC", system-ui, sans-serif;
 }
 
 /* html {
@@ -54,7 +56,11 @@ body {
     /* box-shadow: 0.3em 0.3em 1em .5em rgba(0 0 0 / 0.1); */
 }
 
-.card-group {
+.card-group .card-group-head {
+    margin-bottom: 1em;
+}
+
+.card-group-content {
     /* background-color: var(--card-background-color); */
     /* border: var(--card-border); */
     border-radius: var(--card-border-radius);
@@ -64,15 +70,13 @@ body {
     display: flex;
     flex-direction: column;
     gap: .2em;
-    /* clip-path: inset(0 round var(--card-border-radius)); */
     /* margin: 1em; */
     /* box-shadow: 0.3em 0.3em 1em .5em rgba(0 0 0 / 0.1); */
 }
 
-.card-group > .card {
+.card-group-content>.card {
     background-color: var(--card-background-color);
     border-radius: .5em;
-
 }
 
 
@@ -81,7 +85,8 @@ body {
     justify-content: space-between;
     padding: 1em;
 
-    h1, p {
+    h1,
+    p {
         margin: 0;
     }
 }
