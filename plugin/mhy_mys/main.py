@@ -99,7 +99,7 @@ async def get_mys_cookie(userid: str, group_openid: str, bot: QQ_Bot):
         log.debug(f"当前登录米游社任务数: {len(login_tasks)}")
 
 
-@plugin.on_command(("/mys_login", "登录米游社"), "登录米游社", "扫码登录米游社")
+@plugin.on_command(("mys_login", "登录米游社"), "登录米游社", "扫码登录米游社")
 async def login_mys_command(event_data: qq_message.Message, bot: QQ_Bot):
     if not isinstance(event_data, qq_message.GroupMessage):
         return
