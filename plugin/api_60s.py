@@ -120,7 +120,9 @@ async def get_ai_news():
     log.debug(f"请求 {url}, 响应: {response.text}")
     return response.json()
 
+
 if __name__ == "__main__":
     lazy import pathlib
+
     asyncio.run(render_daily_info_image())
     pathlib.Path("daily_info.png").write_bytes(asyncio.run(render_daily_info_image()))
