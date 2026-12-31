@@ -85,13 +85,6 @@ async def get_image_from_url_tool(
 
 
 TOOLS = [
-    # tool_calls_utils.Tool(
-    #     name="send_message",
-    #     description="发送一条消息，支持markdown格式，你只能使用此工具函数发送消息，不能直接输出消息内容",
-    #     model=SendMessageToolParam,
-    #     function=send_message_tool_call,
-    #     need_scene=True,
-    # ),
     tool_calls_utils.Tool(
         name="add_memory",
         description="将消息内容存入记忆库，便于后续参考",
@@ -252,7 +245,7 @@ class AIPlugin:
                     ),
                     tool_calls_utils.Tool(
                         name="ask_ai",
-                        description="向AI提问，用于处理短时间无法直接回答的问题，可以用于深度研究等多的用途，作为异步函数调用，会在处理完成后异步返回AI的回答",
+                        description="向AI提问，用于处理短时间无法直接回答的问题，可以用于深度研究等的用途，作为异步函数调用，会在处理完成后异步返回AI的回答",
                         model=subagent_utils.AskAIToolParam,
                         function=self.ask_ai_tool_call,
                     ),
