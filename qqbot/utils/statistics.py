@@ -15,5 +15,3 @@ class Statistics:
     def increment(self, amount: int = 1):
         """增加计数"""
         self.count += amount
-
-    

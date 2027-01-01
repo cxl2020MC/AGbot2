@@ -37,7 +37,9 @@ class CommandParser:
             # 处理flag后面的值（分隔符：空格 / = / ,）
             if self.__last_flag and tmp[0] in " =,":
                 this_sep = tmp[0]
-                if this_sep == " " and not isinstance(self.flags[self.__last_flag], bool):
+                if this_sep == " " and not isinstance(
+                    self.flags[self.__last_flag], bool
+                ):
                     self.__last_flag = ""
                     continue
                 opt, tmp = self.__get_sep(tmp[1:])
@@ -122,7 +124,9 @@ if __name__ == "__main__":
     print("c2:", parser.c2)
 
     # 测试样例：引号包裹，里面有逗号
-    parser = CommandParser(r'meme --color="3e33ee,ss" --text="hello,world" ddededd\swwswwswsws')
+    parser = CommandParser(
+        r'meme --color="3e33ee,ss" --text="hello,world" ddededd\swwswwswsws'
+    )
     print("args:", parser.args)
     print("flags:", parser.flags)
     print("c1:", parser.c1)
