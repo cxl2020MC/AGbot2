@@ -162,9 +162,7 @@ class AIPlugin:
             AIPlugin.workers[group_openid] = AIPlugin(group_openid, bot)
         return AIPlugin.workers[group_openid]
 
-    async def send_message_tool_call(
-        self, tool_args: SendMessageToolParam, tool_scene: tool_calls_utils.ToolScene
-    ):
+    async def send_message_tool_call(self, tool_args: SendMessageToolParam):
         bot = self.bot
         ref_msg_idx = tool_args.ref_msg_idx
         msg_type = send_message.GroupMessageType.TXT
@@ -232,7 +230,6 @@ class AIPlugin:
                     description="发送一条消息，支持 Markdown 语法（不支持 HTML 标签）和 LaTeX 语法，你只能使用此工具函数发送消息，不能直接输出消息内容",
                     model=SendMessageToolParam,
                     function=self.send_message_tool_call,
-                    need_scene=True,
                 ),
             )
             tools.extend(

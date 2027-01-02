@@ -1,10 +1,11 @@
+# import annotationlib
 import traceback
-from collections.abc import Awaitable, Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+lazy from collections.abc import AsyncGenerator, Awaitable, Callable, Iterable, Sequence
 
 # from typing import TYPE_CHECKING
-import openai
-from openai.types.chat import (
+lazy import openai
+lazy from openai.types.chat import (
     # ChatCompletionContentPartParam,
     ChatCompletionContentPartTextParam,
     ChatCompletionFunctionToolParam,
@@ -13,13 +14,9 @@ from openai.types.chat import (
     ChatCompletionToolMessageParam,
     ParsedFunctionToolCall,
 )
-from pydantic import BaseModel
+lazy from pydantic import BaseModel
 
 from qqbot.log import logger as log
-
-# from pydantic import BaseModel, Field
-# if TYPE_CHECKING:
-#     from . import ai
 
 
 def make_tool_call_result(
@@ -46,29 +43,48 @@ def scan_tool_calls(self, messages: list[ChatCompletionMessageParam]):
         log.warning(f"以下工具调用在回复中找不到对应的ID: {message_tool_calls}")
 
 
-# @dataclass
-class Tool:
-    def __init__(
-        self,
-        name: str,
-        description: str,
-        model: type[BaseModel],
-        function: Callable[..., Awaitable],
-        *,
-        need_scene: bool = False,
-    ):
-        self.name = name
-        self.description = description
-        self.function = function
-        self.model = model
-        self.tool_call: ChatCompletionFunctionToolParam = openai.pydantic_function_tool(
-            model=model, name=name, description=description
-        )
-        self.need_scene = need_scene
+@dataclass
+class Tool[M: BaseModel]:
+    """标准工具"""
 
-    def __str__(self):
-        # return f"Tool(name={self.name}, description={self.description}, model={self.model})"
-        return str(self.tool_call)
+    name: str
+    description: str
+    function: Callable[[M], Awaitable]
+    model: type[M]
+
+    tool_call: ChatCompletionFunctionToolParam = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.tool_call = openai.pydantic_function_tool(
+            model=self.model,
+            name=self.name,
+            description=self.description,
+        )
+
+
+@dataclass
+class AsyncTool[M: BaseModel]:
+    """异步工具"""
+
+    name: str
+    description: str
+    model: type[M]
+    function: Callable[[M], Awaitable]
+
+    tool_call: ChatCompletionFunctionToolParam = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.tool_call = openai.pydantic_function_tool(
+            model=self.model,
+            name=self.name,
+            description=self.description,
+        )
+
+    # @property
+    # def tool_call(self) -> ChatCompletionFunctionToolParam:
+    #     return openai.pydantic_function_tool(
+    #         model=self.model, name=self.name, description=self.description
+    #     )
 
 
 @dataclass
@@ -112,7 +128,6 @@ class ToolCallManager:
     async def run_tool_calls(
         self,
         tool_calls: list[ParsedFunctionToolCall],
-        tool_scene: ToolScene,
     ) -> list[ChatCompletionToolMessageParam]:
         results = []
         for tool_call in tool_calls or []:
@@ -125,10 +140,10 @@ class ToolCallManager:
                 if tool.name == tool_name:
                     log.debug(f"匹配到工具: {tool}")
                     try:
-                        if tool.need_scene:
-                            result_content = await tool.function(tool_args, tool_scene)
-                        else:
-                            result_content = await tool.function(tool_args)
+                        assert isinstance(tool_args, tool.model), (
+                            f"工具 {tool_name} 参数类型不匹配: {tool_args}"
+                        )
+                        result_content = await tool.function(tool_args)
                     except Exception:  # noqa: BLE001
                         error_str = traceback.format_exc()
                         log.exception(
