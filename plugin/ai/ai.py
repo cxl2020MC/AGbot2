@@ -154,7 +154,7 @@ class AIPlugin:
         self.worker_task = asyncio.create_task(
             self.worker(), name=f"AIPluginWorker-{group_openid}"
         )
-        self.load_memory_id_list = []  # 用于存储已加载的记忆ID，避免重复加载
+        self.load_memory_ids = []  # 用于存储已加载的记忆ID，避免重复加载
 
     @staticmethod
     async def get_group_worker(bot: QQ_Bot, group_openid: str):
@@ -301,13 +301,13 @@ class AIPlugin:
                 content=f"[{event_data.author.username}] [{event_data.author.id}] {event_data.content}",
                 group_open_id=self.group_openid,
                 # user_open_id=event_data.author.union_openid,
-                filter_object_ids=self.load_memory_id_list,  # 传入已加载的记忆ID列表，避免重复加载
+                filter_object_ids=self.load_memory_ids,  # 传入已加载的记忆ID列表，避免重复加载
                 images=image_content,  # 传入图片内容，获取图片向量
             )
 
             memory_ids = [memory.id for memory in ai_memory_content]
             log.debug(f"添加已加载记忆ID: {memory_ids}")
-            self.load_memory_id_list.extend(memory_ids)  # 将记忆ID添加到已加载集合中
+            self.load_memory_ids.extend(memory_ids)  # 将记忆ID添加到已加载id列表中
 
             log.debug(f"命中的记忆内容: {ai_memory_content}")
         except Exception:  # noqa: BLE001
@@ -440,7 +440,7 @@ class AIPlugin:
         await queue.put(event_data)
 
     async def clear_loaded_memory(self):
-        self.load_memory_id_list.clear()  # 清空已加载的记忆ID列表
+        self.load_memory_ids.clear()  # 清空已加载的记忆ID列表
         log.info(f"清理群聊 {self.group_openid} 的已加载记忆ID列表完成。")
 
     async def clear_messages(self):
