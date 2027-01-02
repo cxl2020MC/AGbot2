@@ -128,6 +128,7 @@ class ToolCallManager:
     async def run_tool_calls(
         self,
         tool_calls: list[ParsedFunctionToolCall],
+        tool_scene: ToolScene | None = None,
     ) -> list[ChatCompletionToolMessageParam]:
         results = []
         for tool_call in tool_calls or []:
